@@ -10,6 +10,7 @@ description = "YeDall 3.0 AI Brain — DeepSeek V4 推理中枢 + MCP 协议服�
 # Zervi Framework
 zervi-common = { path = "../../crates/zervi-common" }
 zervi-config = { path = "../../crates/zervi-config" }
+zervi-looma = { path = "../../crates/zervi-looma", features = ["axum"] }
 
 # Web
 axum = { workspace = true }

@@ -83,6 +83,7 @@ dependencies = [
  "wiremock",
  "zervi-common",
  "zervi-config",
+ "zervi-looma",
 ]
 
 [[package]]
@@ -5200,6 +5201,20 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
+]
+
+[[package]]
+name = "zervi-looma"
+version = "3.0.0"
+dependencies = [
+ "axum",
+ "once_cell",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tower",
+ "tracing",
 ]
 
 [[package]]

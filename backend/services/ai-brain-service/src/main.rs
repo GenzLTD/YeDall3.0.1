@@ -18,10 +18,12 @@ mod error;
 use std::sync::Arc;
 use axum::{
     Router,
+    middleware::from_fn,
     routing::{get, post},
 };
 use tower_http::{cors::CorsLayer, trace::TraceLayer, compression::CompressionLayer};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use zervi_looma::attach_looma_context;
 
 pub use error::AppError;
 
@@ -95,6 +97,7 @@ async fn main() -> anyhow::Result<()> {
         // 会话管理
         .route("/api/ai/conversation/:session_id", get(handlers::ai::get_conversation))
         // 全局中间件
+        .layer(from_fn(attach_looma_context))
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
         .layer(

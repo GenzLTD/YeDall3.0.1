@@ -1,0 +1,261 @@
+{
+  "$schema": "https://www.w3.org/TR/vc-json-schema/",
+  "$id": "https://wukong.local/schemas/layer0_identity/v1.0.0",
+  "title": "Layer0Identity",
+  "description": "共识网络 Layer 0 身份核心字段标准 schema。涵盖所有数据源中高频出现的身份标识、时间戳、组织归属、联系方式和隐私控制字段。",
+  "version": "1.0.0",
+  "type": "object",
+
+  "properties": {
+
+    "id": {
+      "canonical_name": "id",
+      "description": "实体主键，全局唯一标识符",
+      "canonical_type": "integer",
+      "source_aliases": ["id"],
+      "required": true,
+      "private": false,
+      "notes": "出现于 699 张表，是所有数据源最普遍的主键字段"
+    },
+
+    "created_at": {
+      "canonical_name": "created_at",
+      "description": "记录创建时间",
+      "canonical_type": "timestamp",
+      "source_aliases": ["created_at", "create_time", "createTime", "gmt_create", "insert_time"],
+      "required": true,
+      "private": false,
+      "notes": "created_at 出现 424 次，create_time 出现 118 次，是两种主流命名"
+    },
+
+    "updated_at": {
+      "canonical_name": "updated_at",
+      "description": "记录最后更新时间",
+      "canonical_type": "timestamp",
+      "source_aliases": ["updated_at", "update_time", "updateTime", "gmt_modified", "modify_time"],
+      "required": false,
+      "private": false,
+      "notes": "updated_at 出现 297 次，update_time 出现 87 次"
+    },
+
+    "deleted_at": {
+      "canonical_name": "deleted_at",
+      "description": "软删除时间戳，NULL 表示未删除",
+      "canonical_type": "timestamp",
+      "source_aliases": ["deleted_at", "delete_time", "is_deleted"],
+      "required": false,
+      "private": false,
+      "notes": "出现 68 次，多源使用软删除模式"
+    },
+
+    "user_id": {
+      "canonical_name": "user_id",
+      "description": "关联的用户 ID，外键引用用户实体",
+      "canonical_type": "integer",
+      "source_aliases": ["user_id", "userId", "uid", "member_id", "account_id"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "出现 247 次，跨 247 张表，是最高频的外键字段"
+    },
+
+    "organization_id": {
+      "canonical_name": "organization_id",
+      "description": "所属组织/租户 ID",
+      "canonical_type": "integer",
+      "source_aliases": ["organization_id", "org_id", "company_id", "tenant_id", "enterprise_id"],
+      "required": false,
+      "private": false,
+      "notes": "organization_id 37 次 + company_id 24 次，多租户架构核心字段"
+    },
+
+    "name": {
+      "canonical_name": "name",
+      "description": "实体名称（用户姓名/机构名/资源名）",
+      "canonical_type": "text",
+      "source_aliases": ["name", "full_name", "display_name", "nick_name", "title"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "name 出现 133 次，title 出现 60 次"
+    },
+
+    "email": {
+      "canonical_name": "email",
+      "description": "电子邮箱地址",
+      "canonical_type": "text",
+      "format": "email",
+      "source_aliases": ["email", "email_address", "mail", "user_email"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L0_PII",
+      "notes": "出现 34 次，属于强隐私字段，需加密存储或零知识证明"
+    },
+
+    "phone": {
+      "canonical_name": "phone",
+      "description": "手机/电话号码",
+      "canonical_type": "text",
+      "format": "phone",
+      "source_aliases": ["phone", "mobile", "phone_number", "tel", "cellphone"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L0_PII",
+      "notes": "出现 21 次，属于强隐私字段"
+    },
+
+    "username": {
+      "canonical_name": "username",
+      "description": "用户登录名/用户名",
+      "canonical_type": "text",
+      "source_aliases": ["username", "user_name", "login_name", "account", "handle"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "出现 25 次"
+    },
+
+    "avatar_url": {
+      "canonical_name": "avatar_url",
+      "description": "头像图片 URL",
+      "canonical_type": "text",
+      "format": "uri",
+      "source_aliases": ["avatar_url", "avatar", "head_img", "profile_image", "photo_url"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "出现 17 次"
+    },
+
+    "status": {
+      "canonical_name": "status",
+      "description": "实体状态（激活/禁用/待审等）",
+      "canonical_type": "integer_or_text",
+      "source_aliases": ["status", "state", "is_active", "enabled", "active"],
+      "required": false,
+      "private": false,
+      "notes": "status 出现 143 次，is_active 出现 80 次，需在映射时统一枚举"
+    },
+
+    "privacy_level": {
+      "canonical_name": "privacy_level",
+      "description": "该条记录的隐私等级（用于数据分级共享）",
+      "canonical_type": "integer",
+      "enum": [0, 1, 2, 3],
+      "enum_meaning": {
+        "0": "公开",
+        "1": "仅共识网络成员可见",
+        "2": "仅授权方可见",
+        "3": "完全私密，仅 ZKP 证明"
+      },
+      "source_aliases": ["privacy_level", "visibility", "permission_level", "data_level"],
+      "required": false,
+      "private": false,
+      "notes": "出现 18 次，是共识网络隐私分级的核心字段"
+    },
+
+    "create_user": {
+      "canonical_name": "create_user",
+      "description": "创建者用户标识（与 user_id 区分：这是操作人，而非所有者）",
+      "canonical_type": "integer_or_text",
+      "source_aliases": ["create_user", "creator", "created_by", "create_user_id"],
+      "required": false,
+      "private": false,
+      "notes": "create_user 51 次 + create_user_id 29 次，两种命名需统一"
+    },
+
+    "update_user": {
+      "canonical_name": "update_user",
+      "description": "最后更新者用户标识",
+      "canonical_type": "integer_or_text",
+      "source_aliases": ["update_user", "updater", "updated_by", "update_user_id", "modify_user"],
+      "required": false,
+      "private": false,
+      "notes": "update_user 48 次 + update_user_id 22 次"
+    },
+
+    "description": {
+      "canonical_name": "description",
+      "description": "实体描述/备注",
+      "canonical_type": "text",
+      "source_aliases": ["description", "remark", "memo", "note", "comment", "summary"],
+      "required": false,
+      "private": false,
+      "notes": "description 97 次 + remark 29 次 + summary 16 次"
+    },
+
+    "ip_address": {
+      "canonical_name": "ip_address",
+      "description": "操作者 IP 地址（审计字段）",
+      "canonical_type": "text",
+      "format": "ipv4",
+      "source_aliases": ["ip_address", "ip", "client_ip", "request_ip"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "出现 31 次，跨境场景需注意 IP 地理位置的合规性"
+    },
+
+    "location": {
+      "canonical_name": "location",
+      "description": "地理位置（城市/地区/坐标）",
+      "canonical_type": "text",
+      "source_aliases": ["location", "city", "region", "address", "geo"],
+      "required": false,
+      "private": true,
+      "privacy_level": "L1",
+      "notes": "出现 24 次，跨境数据合规的关键字段"
+    },
+
+    "industry": {
+      "canonical_name": "industry",
+      "description": "所属行业",
+      "canonical_type": "text",
+      "source_aliases": ["industry", "industry_type", "sector", "field"],
+      "required": false,
+      "private": false,
+      "notes": "出现 15 次，Layer 1 兴趣/背景的辅助字段"
+    },
+
+    "version": {
+      "canonical_name": "version",
+      "description": "记录版本号（乐观锁 / schema 演化追踪）",
+      "canonical_type": "integer",
+      "source_aliases": ["version", "ver", "revision", "schema_version"],
+      "required": false,
+      "private": false,
+      "notes": "出现 16 次，schema 演化和共识匹配版本管理的重要字段"
+    }
+
+  },
+
+  "privacy_tiers": {
+    "L0_PII": "直接身份识别信息（email、phone），跨境须 ZKP 或加密，不可明文传输",
+    "L1": "间接身份信息（name、user_id、avatar、location），需授权访问",
+    "L2": "行为与偏好数据（Layer 1/2 范围），按隐私协议分级共享",
+    "public": "无需保护的公开字段（created_at、status 等）"
+  },
+
+  "source_coverage": {
+    "total_sources_analyzed": 103,
+    "mysql_sources": 61,
+    "sqlite_sources": 25,
+    "mongodb_sources": 7,
+    "postgresql_sources": 3,
+    "neo4j_sources": 1,
+    "mixed_sources": 6,
+    "total_tables": 798,
+    "total_fields": 7799
+  },
+
+  "metadata": {
+    "created": "2026-03-03",
+    "authors": ["Wukong Project"],
+    "standards_reference": [
+      "DIF Credential Schemas - https://identity.foundation/credential-schemas/",
+      "W3C VC Data Model - https://www.w3.org/TR/vc-data-model/",
+      "W3C VC JSON Schema - https://www.w3.org/TR/vc-json-schema/"
+    ],
+    "next_schemas": ["layer1_interest.json", "layer2_profile.json"]
+  }
+}

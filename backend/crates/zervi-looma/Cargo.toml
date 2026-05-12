@@ -1,0 +1,24 @@
+[package]
+name = "zervi-looma"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Looma data governance — privacy tiers, cross-region flow rules, canonical field registry (Wukong-aligned), MCP hooks, optional Axum middleware"
+
+[features]
+default = []
+axum = ["dep:axum", "dep:tower"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+once_cell.workspace = true
+tracing.workspace = true
+
+axum = { workspace = true, optional = true }
+tower = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

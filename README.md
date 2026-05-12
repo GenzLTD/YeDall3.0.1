@@ -85,6 +85,7 @@ yedall3/
 │   │   ├── zervi-template/       ← 服务启动模板
 │   │   ├── zervi-ai-client/      ← DeepSeek API 封装（Rust SDK）
 │   │   ├── zervi-mcp/            ← MCP 协议实现
+│   │   ├── zervi-looma/          ← Looma 数据门控语义（隐私分级、跨境策略、Layer0 注册表、MCP 钩子）
 │   │   ├── zervi-device-context/ ← 设备上下文缓存
 │   │   └── zervi-blufi-crypto/   ← BluFi AES-128-OFB 加解密 ✅ 已实现
 │   └── services/

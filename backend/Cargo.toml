@@ -13,6 +13,7 @@ members = [
     "crates/zervi-device-context",
     "crates/zervi-mcp",
     "crates/zervi-connection",
+    "crates/zervi-looma",
     # Services
     "services/iot-auth-service",
     "services/iot-device-service",
@@ -111,6 +112,7 @@ zervi-ai-client = { path = "crates/zervi-ai-client" }
 zervi-device-context = { path = "crates/zervi-device-context" }
 zervi-mcp = { path = "crates/zervi-mcp" }
 zervi-connection = { path = "crates/zervi-connection" }
+zervi-looma = { path = "crates/zervi-looma" }
 
 # ============ 测试 ============
 wiremock = "0.6"

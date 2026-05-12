@@ -9,6 +9,7 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
+use zervi_looma::{call_looma_tool, looma_mcp_tool_specs, CanonicalRegistry};
 
 // ============ MCP 工具清单 ============
 
@@ -26,11 +27,22 @@ pub struct ListToolsResponse {
     tools: Vec<McpTool>,
 }
 
+fn looma_tools_as_mcp() -> Vec<McpTool> {
+    looma_mcp_tool_specs()
+        .into_iter()
+        .map(|s| McpTool {
+            name: s.name,
+            description: s.description,
+            input_schema: s.input_schema,
+            tool_type: "function".to_string(),
+        })
+        .collect()
+}
+
 pub async fn list_tools(
     State(_state): State<Arc<AppState>>,
 ) -> Json<ListToolsResponse> {
-    Json(ListToolsResponse {
-        tools: vec![
+    let mut tools = vec![
             McpTool {
                 name: "yedall_device_list".to_string(),
                 description: "获取用户在指定组织下的所有设备列表及实时状态".to_string(),
@@ -122,8 +134,9 @@ pub async fn list_tools(
                 }),
                 tool_type: "function".to_string(),
             },
-        ],
-    })
+        ];
+    tools.extend(looma_tools_as_mcp());
+    Json(ListToolsResponse { tools })
 }
 
 // ============ MCP 工具调用 ============
@@ -379,6 +392,14 @@ pub async fn call_tool(
                     "device_id": device_id,
                     "provision_result": result
                 }),
+            }))
+        }
+        s if s.starts_with("looma_") => {
+            let reg = CanonicalRegistry::global();
+            let result = call_looma_tool(reg, s, &req.arguments).map_err(AppError::McpToolError)?;
+            Ok(Json(CallToolResponse {
+                success: true,
+                result,
             }))
         }
         _ => Err(AppError::McpToolError(format!("Unknown tool: {}", req.tool))),
