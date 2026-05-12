@@ -1,0 +1,120 @@
+<!-- pages/device-detail/detail.wxml — 设备详情（对齐 HarmonyOS DeviceDetailPage.ets）-->
+<view class="page">
+
+  <!-- 加载中 -->
+  <view wx:if="{{ isLoading }}" class="loading-wrap">
+    <view class="loading-icon">⏳</view>
+    <text class="loading-text">加载设备详情...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{ errorMsg }}" class="error-wrap">
+    <text class="error-icon">⚠️</text>
+    <text class="error-title">加载失败</text>
+    <text class="error-msg">{{ errorMsg }}</text>
+    <button class="retry-btn" bindtap="loadDetail">重试</button>
+  </view>
+
+  <!-- 设备详情（对齐 HarmonyOS Scroll + Column） -->
+  <scroll-view wx:else class="detail-scroll" scroll-y="true">
+
+    <!-- 设备头部（对齐 HarmonyOS DeviceHeader） -->
+    <view class="device-header">
+      <view class="header-icon-wrap">
+        <text class="header-icon">{{ device.type === 'light' ? '💡' : device.type === 'switch' ? '🔌' : device.type === 'sensor' ? '📡' : device.type === 'lock' ? '🔒' : '❓' }}</text>
+      </view>
+      <view class="header-info">
+        <text class="device-name">{{ device.name || '未命名设备' }}</text>
+        <text class="device-type">{{ device.type || '未知类型' }}</text>
+      </view>
+      <view class="edit-btn" bindtap="onEdit">
+        <text class="edit-text">编辑</text>
+      </view>
+    </view>
+
+    <!-- 状态卡片（对齐 HarmonyOS StatusCard） -->
+    <view class="status-card">
+      <view class="status-indicator">
+        <view class="status-dot {{ device.status === 'online' ? 'online' : 'offline' }}"></view>
+        <text class="status-text">{{ device.status === 'online' ? '设备在线' : '设备离线' }}</text>
+      </view>
+      <text class="firmware-text">固件 v{{ device.firmwareVersion || '1.0.0' }}</text>
+    </view>
+
+    <!-- 控制面板（对齐 HarmonyOS ControlPanel） -->
+    <view class="control-panel">
+      <text class="panel-title">设备控制</text>
+
+      <!-- 电源开关 -->
+      <view class="control-row">
+        <text class="control-label">电源开关</text>
+        <switch 
+          checked="{{ device.status === 'online' }}" 
+          bindchange="onPowerSwitch"
+          class="power-switch"
+        />
+      </view>
+
+      <!-- 亮度调节（仅灯光设备） -->
+      <view wx:if="{{ device.type === 'light' }}" class="control-section">
+        <view class="control-row">
+          <text class="control-label">亮度调节</text>
+          <text class="brightness-value">{{ brightness }}%</text>
+        </view>
+        <slider 
+          min="1" 
+          max="100" 
+          value="{{ brightness }}"
+          activeColor="#4A90D9"
+          backgroundColor="#E8E8E8"
+          block-size="24"
+          bindchange="onBrightnessChange"
+          class="brightness-slider"
+        />
+      </view>
+
+      <!-- 刷新按钮 -->
+      <view class="refresh-btn" bindtap="loadDetail">
+        <text class="refresh-text">刷新状态</text>
+      </view>
+    </view>
+
+    <!-- 设备影子（对齐 HarmonyOS ShadowCard） -->
+    <view wx:if="{{ device.shadow }}" class="shadow-card">
+      <text class="panel-title">设备影子</text>
+      
+      <text class="shadow-label">期望状态 (Desired)</text>
+      <view class="shadow-json">
+        <text class="json-text">{{ shadowDesired }}</text>
+      </view>
+
+      <text class="shadow-label">上报状态 (Reported)</text>
+      <view class="shadow-json">
+        <text class="json-text">{{ shadowReported }}</text>
+      </view>
+    </view>
+
+    <!-- 设备信息（对齐 HarmonyOS InfoCard） -->
+    <view class="info-card">
+      <text class="panel-title">设备信息</text>
+      <view class="info-row">
+        <text class="info-label">设备 ID</text>
+        <text class="info-value">{{ device.id || '-' }}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">设备类型</text>
+        <text class="info-value">{{ device.type || '-' }}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">固件版本</text>
+        <text class="info-value">v{{ device.firmwareVersion || '1.0.0' }}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">最后在线</text>
+        <text class="info-value">{{ lastSeenText }}</text>
+      </view>
+    </view>
+
+  </scroll-view>
+
+</view>

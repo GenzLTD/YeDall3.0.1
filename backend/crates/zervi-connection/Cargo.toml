@@ -1,0 +1,42 @@
+[package]
+name = "zervi-connection"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "YeDall 3.0 — 设备连接层抽象（BLE / WiFi / 星闪）"
+
+[dependencies]
+# 异步与 trait
+tokio = { workspace = true }
+tokio-stream = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+
+# 序列化
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+
+# MQTT
+rumqttc = { workspace = true }
+
+# 错误处理
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# 日志
+tracing = { workspace = true }
+
+# 通用类型（AppError / ApiResponse）
+zervi-common = { path = "../zervi-common" }
+
+# 加密（用于 BLE 帧加密）
+aes = { workspace = true }
+cipher = { workspace = true }
+ofb = { workspace = true }
+hex = { workspace = true }
+base64 = { workspace = true }
+
+# UUID
+uuid = { workspace = true }

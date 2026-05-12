@@ -1,0 +1,21 @@
+[package]
+name = "minimal-service"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# 从父目录引用本地 crates
+zervi-common = { path = "../../crates/common" }
+zervi-config = { path = "../../crates/config" }
+zervi-middleware = { path = "../../crates/middleware" }
+zervi-template = { path = "../../crates/template" }
+
+# Web 框架
+axum = { workspace = true }
+
+# 异步运行时
+tokio = { workspace = true }
+
+# 日志
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

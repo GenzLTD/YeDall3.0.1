@@ -1,0 +1,9 @@
+<!-- pages/index/index.wxml — 启动页 -->
+<view class="splash">
+  <view class="splash-content">
+    <image class="logo" src="/images/logo.png" mode="aspectFit" wx:if="{{false}}" />
+    <text class="title">YeDall</text>
+    <text class="subtitle">AI-Native IoT Platform</text>
+    <text class="message">{{ message }}</text>
+  </view>
+</view>

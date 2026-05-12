@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "YeDall 3.0 — IoT 设备服务 API",
+    "description": "YeDall 3.0 嵌入式开发联调 API 集合。\n\n环境变量：\n- {{base_url}} = http://localhost:3002（Device Service）\n- {{auth_url}} = http://localhost:3001（Auth Service）\n- {{token}} = 登录后获取的 JWT token",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:3002"},
+    {"key": "auth_url", "value": "http://localhost:3001"},
+    {"key": "token", "value": ""},
+    {"key": "device_id", "value": "device-001"}
+  ],
+  "item": [
+    {
+      "name": "Auth（认证）",
+      "item": [
+        {
+          "name": "登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const resp = pm.response.json();",
+                  "const tok = resp.data && resp.data.token;",
+                  "if (tok) {",
+                  "    pm.collectionVariables.set('token', tok);",
+                  "    console.log('Token 已写入 collectionVariables.token');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{auth_url}}/api/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"quick\"\n}"
+            }
+          }
+        },
+        {
+          "name": "健康检查",
+          "request": {
+            "method": "GET",
+            "url": "{{auth_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Device（设备管理）",
+      "item": [
+        {
+          "name": "设备列表",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/devices",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "设备详情",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/devices/{{device_id}}",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control（设备控制）",
+      "item": [
+        {
+          "name": "WiFi 设备 - 开关 LED",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/devices/{{device_id}}/control",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"set_led\",\n  \"params\": {\"on\": true},\n  \"connection_type\": \"wifi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "BLE 设备 - 读取传感器",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/devices/{{device_id}}/control",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"read_sensor\",\n  \"params\": {\"type\": \"temperature\"},\n  \"connection_type\": \"ble\"\n}"
+            }
+          }
+        },
+        {
+          "name": "星闪设备 - 开关（待适配器完成）",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/devices/{{device_id}}/control",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"toggle\",\n  \"params\": {\"on\": true},\n  \"connection_type\": \"starflash\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shadow（设备影子）",
+      "item": [
+        {
+          "name": "获取设备影子",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/devices/{{device_id}}/shadow",
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "更新期望状态 (desired)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/devices/{{device_id}}/shadow/desired",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"on\": true,\n  \"brightness\": 80,\n  \"color\": \"#ffffff\"\n}"
+            }
+          }
+        },
+        {
+          "name": "更新上报状态 (reported)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/devices/{{device_id}}/shadow/reported",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temp\": 26.5,\n  \"humidity\": 60,\n  \"online\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provision（配网）",
+      "item": [
+        {
+          "name": "BluFi 配网解码",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/devices/{{device_id}}/provision/decode",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"frame\": \"base64_encoded_blufi_frame\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health（健康检查）",
+      "item": [
+        {
+          "name": "Device Service 健康检查",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    }
+  ]
+}

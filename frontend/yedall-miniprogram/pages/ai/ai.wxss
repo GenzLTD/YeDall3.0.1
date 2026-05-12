@@ -1,0 +1,253 @@
+/* pages/ai/ai.wxss — AI 对话样式（对齐 HarmonyOS AiChatContent.ets） */
+
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #F8F9FA;
+}
+
+/* =========== 头部工具栏（对齐 HarmonyOS Toolbar） =========== */
+
+.toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 112rpx;
+  padding: 0 16rpx;
+  background-color: #FFFFFF;
+  box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.toolbar-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+}
+
+.toolbar-icon {
+  font-size: 40rpx;
+  color: #333333;
+}
+
+.toolbar-title {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: 500;
+  text-align: center;
+  color: #1A1A1A;
+}
+
+/* =========== 消息列表（对齐 HarmonyOS MessageList） =========== */
+
+.message-list {
+  flex: 1;
+  height: 0;
+  padding: 16rpx 0;
+  background-color: #F8F9FA;
+}
+
+.message-item {
+  margin: 16rpx 24rpx;
+}
+
+/* 气泡（对齐 HarmonyOS ChatBubble） */
+
+.bubble {
+  max-width: 80%;
+  padding: 24rpx 32rpx;
+  border-radius: 24rpx;
+  margin: 12rpx 0;
+  word-break: break-word;
+}
+
+.ai-bubble {
+  background-color: #FFFFFF;
+  border-top-left-radius: 8rpx;
+  align-self: flex-start;
+  box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.user-bubble {
+  background-color: #4A90D9;
+  border-top-right-radius: 8rpx;
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.user-bubble .bubble-text {
+  color: #FFFFFF;
+}
+
+.system-bubble {
+  background-color: #F0EEFF;
+  border-radius: 16rpx;
+  margin: 0 auto;
+  max-width: 90%;
+}
+
+.bubble-text {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #1A1A1A;
+}
+
+/* 流式输出光标 */
+
+.streaming-cursor {
+  display: inline;
+  animation: blink 1s infinite;
+  font-weight: bold;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* =========== 输入区域（对齐 HarmonyOS InputArea） =========== */
+
+.input-area {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 16rpx 24rpx 24rpx 24rpx;
+  background-color: #FFFFFF;
+  box-shadow: 0 -2rpx 8rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.input-box {
+  flex: 1;
+  min-height: 80rpx;
+  max-height: 200rpx;
+  padding: 20rpx 32rpx;
+  background-color: #F0F0F0;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.send-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #CCCCCC;
+  border-radius: 40rpx;
+  margin-left: 16rpx;
+}
+
+.send-btn.active {
+  background-color: #4A90D9;
+}
+
+.send-icon {
+  font-size: 36rpx;
+  color: #FFFFFF;
+}
+
+/* =========== 侧边栏（对齐 HarmonyOS Sidebar） =========== */
+
+.sidebar-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 99;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -80%;
+  width: 80%;
+  height: 100%;
+  background-color: #FFFFFF;
+  box-shadow: 4rpx 0 16rpx 0 rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transition: left 0.3s ease;
+}
+
+.sidebar.show {
+  left: 0;
+}
+
+.sidebar-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.sidebar-title {
+  flex: 1;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+}
+
+.sidebar-close {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+}
+
+.sidebar-new {
+  margin: 24rpx 32rpx;
+  padding: 24rpx 0;
+  background-color: #4A90D9;
+  border-radius: 20rpx;
+  text-align: center;
+}
+
+.new-chat-text {
+  font-size: 28rpx;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.sidebar-list {
+  flex: 1;
+  padding: 0 32rpx;
+}
+
+.sidebar-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #F9F9F9;
+}
+
+.sidebar-item.active {
+  background-color: #E3F2FD;
+  border-radius: 12rpx;
+  padding: 24rpx 16rpx;
+}
+
+.sidebar-item-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 8rpx;
+}
+
+.sidebar-item-msg {
+  font-size: 24rpx;
+  color: #999999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

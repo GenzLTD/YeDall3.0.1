@@ -1,0 +1,46 @@
+<!-- pages/profile/profile.wxml — 我的（对齐 HarmonyOS MyProfileTab）-->
+<view class="page">
+
+  <!-- 用户信息头部（对齐 HarmonyOS MyProfileTab 头像区域） -->
+  <view class="profile-header">
+    <view class="avatar-wrap">
+      <text class="avatar">👤</text>
+    </view>
+    <text class="user-name">{{ userName }}</text>
+    <text class="user-id">{{ userIdText }}</text>
+  </view>
+
+  <!-- 功能列表（对齐 HarmonyOS ProfileItem） -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="onGoToCtrl4U">
+      <text class="menu-icon">🛡️</text>
+      <text class="menu-label">Ctrl4U 安全控制台</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="onGoToDevices">
+      <text class="menu-icon">📱</text>
+      <text class="menu-label">设备管理</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="onGoToSettings">
+      <text class="menu-icon">⚙️</text>
+      <text class="menu-label">设置</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="onShowHelp">
+      <text class="menu-icon">❓</text>
+      <text class="menu-label">帮助与反馈</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 退出登录（对齐 HarmonyOS Button('退出登录')） -->
+  <button class="logout-btn" bindtap="onLogout">退出登录</button>
+
+  <!-- 版本号（对齐 HarmonyOS Text('YeDall v3.0.1 · HarmonyOS')） -->
+  <text class="version">YeDall v3.0.1 · 微信小程序</text>
+
+</view>

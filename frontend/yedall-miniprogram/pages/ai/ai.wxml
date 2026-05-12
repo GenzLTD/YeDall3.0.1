@@ -1,0 +1,96 @@
+<!-- pages/ai/ai.wxml — AI 对话（对齐 HarmonyOS AiChatContent.ets）-->
+<view class="page">
+
+  <!-- 头部工具栏（对齐 HarmonyOS Toolbar） -->
+  <view class="toolbar">
+    <view class="toolbar-btn" bindtap="toggleSidebar">
+      <text class="toolbar-icon">☰</text>
+    </view>
+    <text class="toolbar-title">{{ conversationId ? '对话中' : '新对话' }}</text>
+    <view class="toolbar-btn" bindtap="startNewChat">
+      <text class="toolbar-icon">＋</text>
+    </view>
+  </view>
+
+  <!-- 消息列表（对齐 HarmonyOS MessageList） -->
+  <scroll-view 
+    class="message-list" 
+    scroll-y="true"
+    scroll-into-view="{{ scrollToMessage }}"
+    scroll-with-animation="true"
+  >
+    <view 
+      wx:for="{{ messages }}"
+      wx:key="messageId"
+      id="msg-{{ index }}"
+      class="message-item {{ item.role }}"
+    >
+      <!-- AI 消息气泡（对齐 HarmonyOS ChatBubble） -->
+      <view wx:if="{{ item.role === 'assistant' }}" class="bubble ai-bubble">
+        <text class="bubble-text">{{ item.content }}</text>
+        <view wx:if="{{ isStreaming && index === messages.length - 1 }}" class="streaming-cursor">|</view>
+      </view>
+
+      <!-- 用户消息气泡 -->
+      <view wx:elif="{{ item.role === 'user' }}" class="bubble user-bubble">
+        <text class="bubble-text">{{ item.content }}</text>
+      </view>
+
+      <!-- 系统消息 -->
+      <view wx:elif="{{ item.role === 'system' }}" class="bubble system-bubble">
+        <text class="bubble-text">{{ item.content }}</text>
+      </view>
+    </view>
+
+    <!-- 底部占位（用于滚动到底部） -->
+    <view style="height: 20rpx;"></view>
+  </scroll-view>
+
+  <!-- 输入区域（对齐 HarmonyOS InputArea） -->
+  <view class="input-area">
+    <textarea 
+      class="input-box"
+      placeholder="输入消息，如：打开客厅的灯..."
+      value="{{ inputText }}"
+      bindinput="onInput"
+      bindconfirm="sendMessage"
+      maxlength="-1"
+      auto-height
+      disabled="{{ isStreaming }}"
+    />
+    <view 
+      class="send-btn {{ inputText.trim() && !isStreaming ? 'active' : '' }}"
+      bindtap="sendMessage"
+    >
+      <text wx:if="{{ isLoading }}" class="send-icon">⏳</text>
+      <text wx:else class="send-icon">↑</text>
+    </view>
+  </view>
+
+  <!-- 侧边栏（对齐 HarmonyOS Sidebar） -->
+  <view wx:if="{{ showSidebar }}" class="sidebar-mask" bindtap="toggleSidebar"></view>
+  <view class="sidebar {{ showSidebar ? 'show' : '' }}">
+    <view class="sidebar-header">
+      <text class="sidebar-title">对话列表</text>
+      <view class="sidebar-close" bindtap="toggleSidebar">
+        <text>✕</text>
+      </view>
+    </view>
+    <view class="sidebar-new" bindtap="startNewChat">
+      <text class="new-chat-text">+ 新对话</text>
+    </view>
+    <scroll-view class="sidebar-list" scroll-y="true">
+      <view 
+        wx:for="{{ conversations }}"
+        wx:key="conversationId"
+        class="sidebar-item {{ conversationId === item.conversationId ? 'active' : '' }}"
+        bindtap="loadHistory"
+        data-id="{{ item.conversationId }}"
+      >
+        <text class="sidebar-item-title">{{ item.title || '新对话' }}</text>
+        <text class="sidebar-item-msg">{{ item.lastMessage || '' }}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+</view>

@@ -1,0 +1,17 @@
+[package]
+name = "zervi-common"
+version.workspace = true
+edition.workspace = true
+description = "Zervi Framework - 通用类型定义 (错误处理、API响应、分页)"
+
+[dependencies]
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+sea-orm.workspace = true
+redis.workspace = true
+jsonwebtoken.workspace = true

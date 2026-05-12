@@ -1,0 +1,79 @@
+{
+  "folders": [
+    {
+      "name": "🏠 YeDall 3.0 Root",
+      "path": "."
+    },
+    {
+      "name": "📱 Flutter App",
+      "path": "frontend/yedall-flutter"
+    },
+    {
+      "name": "⚡ 微信小程序",
+      "path": "frontend/yedall-miniprogram"
+    },
+    {
+      "name": "🔷 HarmonyOS App",
+      "path": "frontend/yedall-harmonyos"
+    },
+    {
+      "name": "🎮 HarmonyOS Ctrl4U",
+      "path": "frontend/yedall-harmonyos-ctrl4u"
+    },
+    {
+      "name": "⚙️ Backend (Rust)",
+      "path": "backend"
+    },
+    {
+      "name": "🐳 Infrastructure",
+      "path": "infra"
+    }
+  ],
+  "settings": {
+    "terminal.integrated.cwd": "${workspaceFolder}",
+    "terminal.integrated.defaultProfile.osx": "zsh",
+    "files.watcherExclude": {
+      "**/target/**": true,
+      "**/build/**": true,
+      "**/.dart_tool/**": true,
+      "**/node_modules/**": true
+    },
+    "search.exclude": {
+      "**/target": true,
+      "**/build": true,
+      "**/.dart_tool": true,
+      "**/node_modules": true
+    },
+    "eslint.workingDirectories": [
+      "frontend/yedall-miniprogram"
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "dart-code.flutter",
+      "ms-azuretools.vscode-docker",
+      "rust-lang.rust-analyzer",
+      "bradlc.vscode-tailwindcss",
+      "wechat-miniprogram.wechat-devtools"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🦀 Debug Rust Backend",
+        "type": "lldb",
+        "request": "launch",
+        "program": "${workspaceFolder}/backend/target/debug/ai-brain-service",
+        "args": [],
+        "cwd": "${workspaceFolder}/backend"
+      },
+      {
+        "name": "📱 Debug Flutter App",
+        "type": "dart",
+        "request": "launch",
+        "program": "${workspaceFolder}/frontend/yedall-flutter/lib/main.dart"
+      }
+    ]
+  }
+}

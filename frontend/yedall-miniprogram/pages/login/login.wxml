@@ -1,0 +1,42 @@
+<!-- pages/login/login.wxml — 登录页（对齐 HarmonyOS LoginPage）-->
+<view class="page">
+
+  <!-- 品牌 Logo 区域（对齐 HarmonyOS Image($r('app.media.alaph'))） -->
+  <view class="brand-area">
+    <view class="brand-logo">🏠</view>
+    <text class="brand-name">YeDall 3.0</text>
+    <text class="brand-slogan">智能物联网平台</text>
+  </view>
+
+  <!-- 登录卡片（对齐 HarmonyOS 极简卡片风格） -->
+  <view class="login-card">
+    <text class="login-title">欢迎回来</text>
+    <text class="login-subtitle">登录以管理您的智能设备</text>
+
+    <!-- 错误提示 -->
+    <view wx:if="{{ error }}" class="error-wrap">
+      <text class="error-text">{{ error }}</text>
+    </view>
+
+    <!-- 快捷登录按钮（对齐 HarmonyOS 风格） -->
+    <button 
+      class="login-btn" 
+      bindtap="onQuickLogin"
+      disabled="{{ loading }}"
+    >
+      <text wx:if="{{ !loading }}">🚪 快捷登录</text>
+      <text wx:else>⏳ 登录中...</text>
+    </button>
+
+    <!-- 其他登录方式（开发中） -->
+    <button class="sms-btn" bindtap="onSmsLogin" disabled="{{ true }}">
+      📱 手机验证码登录（开发中）
+    </button>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="footer">
+    <text class="footer-text">YeDall v3.0.1 · 微信小程序</text>
+  </view>
+
+</view>

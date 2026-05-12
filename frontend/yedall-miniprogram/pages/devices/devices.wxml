@@ -1,0 +1,76 @@
+<!-- pages/devices/devices.wxml — 设备列表（对齐 HarmonyOS DeviceCard.ets 风格）-->
+<view class="page">
+
+  <!-- 头部（对齐 HarmonyOS WelcomeCard） -->
+  <view class="header-card">
+    <view class="header-icon">🏠</view>
+    <view class="header-info">
+      <text class="header-title">My Home</text>
+      <view class="header-meta">
+        <text class="meta-item">📱 {{ devices.length }} 设备</text>
+        <text class="meta-dot">·</text>
+        <text class="meta-item">🟢 {{ onlineCount }} 在线</text>
+        <text class="meta-dot">·</text>
+        <text class="meta-item">👥 3 成员</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{ isLoading && devices.length === 0 }}" class="loading-wrap">
+    <view class="loading-icon">⏳</view>
+    <text class="loading-text">正在加载设备列表...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{ errorMsg }}" class="empty-wrap">
+    <text class="empty-icon">⚠️</text>
+    <text class="empty-title">加载失败</text>
+    <text class="empty-subtitle">{{ errorMsg }}</text>
+    <button class="retry-btn" bindtap="loadDevices">重试</button>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{ devices.length === 0 && !isLoading }}" class="empty-wrap">
+    <text class="empty-icon">🏠</text>
+    <text class="empty-title">还没有添加设备</text>
+    <text class="empty-subtitle">点击下方按钮开始添加你的第一个智能设备</text>
+    <button class="scan-btn" bindtap="onScanTap">🔍 搜索设备</button>
+  </view>
+
+  <!-- 设备列表（对齐 HarmonyOS DeviceCard.ets） -->
+  <scroll-view wx:else class="device-list" scroll-y="true">
+    <view
+      wx:for="{{ devices }}"
+      wx:key="id"
+      class="device-card"
+      data-id="{{ item.id }}"
+      bindtap="onDeviceTap"
+    >
+      <!-- 设备图标（对齐 HarmonyOS DeviceCard 的 Text(getIcon)） -->
+      <view class="device-icon-wrap">
+        <text class="device-icon">{{ item.type === 'light' ? '💡' : item.type === 'switch' ? '🔌' : item.type === 'sensor' ? '📡' : item.type === 'lock' ? '🔒' : item.type === 'thermostat' ? '🌡' : item.type === 'ring' ? '💍' : '❓' }}</text>
+      </view>
+
+      <!-- 设备信息（对齐 HarmonyOS Column） -->
+      <view class="device-info">
+        <text class="device-name">{{ item.name || '未命名设备' }}</text>
+        <view class="device-meta">
+          <view class="status-dot {{ item.status === 'online' ? 'online' : 'offline' }}"></view>
+          <text class="status-text {{ item.status === 'online' ? 'online' : 'offline' }}">{{ item.status === 'online' ? '在线' : '离线' }}</text>
+          <text wx:if="{{ item.type }}" class="meta-sep">·</text>
+          <text wx:if="{{ item.type }}" class="device-type">{{ item.type || '' }}</text>
+        </view>
+      </view>
+
+      <!-- 箭头（对齐 HarmonyOS Text('›')） -->
+      <text class="arrow">›</text>
+    </view>
+
+    <!-- 列表底部 BLE 扫描入口 -->
+    <view class="scan-footer">
+      <button class="scan-btn" bindtap="onScanTap">🔍 搜索附近设备</button>
+    </view>
+  </scroll-view>
+
+</view>

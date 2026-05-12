@@ -1,0 +1,4 @@
+{
+  "desc": "YeDall miniprogram",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

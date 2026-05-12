@@ -1,0 +1,313 @@
+/* pages/device-detail/detail.wxss — 设备详情样式（对齐 HarmonyOS DeviceDetailPage.ets） */
+
+.page {
+  min-height: 100vh;
+  background-color: #F8F9FA;
+}
+
+/* ============ 加载 / 错误状态 ============ */
+
+.loading-wrap,
+.error-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+}
+
+.loading-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999999;
+}
+
+.error-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.error-title {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 12rpx;
+}
+
+.error-msg {
+  font-size: 26rpx;
+  color: #999999;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.retry-btn {
+  background-color: #534AB7 !important;
+  color: #FFFFFF !important;
+  font-size: 28rpx !important;
+  border-radius: 20rpx !important;
+  padding: 16rpx 48rpx !important;
+  border: none !important;
+}
+
+/* ============ 详情滚动区域 ============ */
+
+.detail-scroll {
+  height: calc(100vh - 120rpx);
+  padding: 24rpx 24rpx 60rpx 24rpx;
+}
+
+/* ============ 设备头部（对齐 HarmonyOS DeviceHeader） ============ */
+
+.device-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.header-icon-wrap {
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F0F4FF;
+  border-radius: 24rpx;
+  margin-right: 24rpx;
+}
+
+.header-icon {
+  font-size: 48rpx;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.device-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-type {
+  font-size: 26rpx;
+  color: #999999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-btn {
+  background-color: #4A90D9 !important;
+  color: #FFFFFF !important;
+  font-size: 24rpx !important;
+  border-radius: 32rpx !important;
+  padding: 12rpx 28rpx !important;
+  border: none !important;
+}
+
+.edit-text {
+  font-size: 24rpx;
+}
+
+/* ============ 状态卡片（对齐 HarmonyOS StatusCard） ============ */
+
+.status-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.status-indicator {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+}
+
+.status-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 10rpx;
+  margin-right: 16rpx;
+}
+
+.status-dot.online {
+  background-color: #4CAF50;
+  box-shadow: 0 4rpx 16rpx 0 rgba(76, 175, 80, 0.25);
+}
+
+.status-dot.offline {
+  background-color: #BDBDBD;
+  box-shadow: none;
+}
+
+.status-text {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.firmware-text {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* ============ 控制面板（对齐 HarmonyOS ControlPanel） ============ */
+
+.control-panel {
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.panel-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  margin-bottom: 24rpx;
+  display: block;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+}
+
+.control-label {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.power-switch {
+  transform: scale(1.2);
+}
+
+.control-section {
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #F0F0F0;
+}
+
+.brightness-value {
+  font-size: 28rpx;
+  color: #4A90D9;
+  font-weight: 500;
+}
+
+.brightness-slider {
+  margin-top: 16rpx;
+}
+
+.refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 32rpx;
+  padding: 20rpx 48rpx;
+  background-color: #F0F4FF;
+  border-radius: 40rpx;
+}
+
+.refresh-text {
+  font-size: 28rpx;
+  color: #4A90D9;
+}
+
+/* ============ 设备影子（对齐 HarmonyOS ShadowCard） ============ */
+
+.shadow-card {
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.shadow-label {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 20rpx;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.shadow-json {
+  padding: 20rpx 24rpx;
+  background-color: #F9F9F9;
+  border-radius: 16rpx;
+}
+
+.json-text {
+  font-size: 22rpx;
+  color: #333333;
+  font-family: monospace;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+/* ============ 设备信息（对齐 HarmonyOS InfoCard） ============ */
+
+.info-card {
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.info-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #F9F9F9;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #1A1A1A;
+  font-weight: 500;
+  text-align: right;
+  flex: 1;
+  margin-left: 24rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

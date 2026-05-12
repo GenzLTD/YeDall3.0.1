@@ -1,0 +1,238 @@
+# YeDall 3.0 — AI-Native IoT Platform Infrastructure
+# ============================================================
+# 启动（在 infra/docker 目录）：docker compose up -d
+# 关闭：docker compose down
+# 含时序库：docker compose --profile timeseries up -d
+# ============================================================
+
+services:
+  # ---------- MQTT Broker ----------
+  emqx:
+    image: emqx/emqx:5.8.4
+    container_name: yedall-emqx
+    ports:
+      - "1883:1883"    # MQTT TCP
+      - "8083:8083"    # MQTT WebSocket
+      - "8883:8883"    # MQTT TLS (生产启用)
+      - "18083:18083"  # EMQX Dashboard (admin / public)
+    environment:
+      EMQX_NAME: emqx
+      EMQX_HOST: 127.0.0.1
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ---------- PostgreSQL (主库) ----------
+  postgres:
+    image: postgres:16-alpine
+    container_name: yedall-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: yedall
+      POSTGRES_PASSWORD: yedall_dev_secret
+      POSTGRES_DB: yedall_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../../infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yedall -d yedall_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- MongoDB (日志/消息) ----------
+  mongo:
+    image: mongo:7
+    container_name: yedall-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: yedall
+      MONGO_INITDB_ROOT_PASSWORD: yedall_dev_secret
+      MONGO_INITDB_DATABASE: yedall_logs
+    volumes:
+      - mongo_data:/data/db
+      - ../../infra/mongo/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - yedall-net
+    healthcheck:
+      test:
+        [
+          "CMD", "mongosh", "--quiet",
+          "-u", "yedall", "-p", "yedall_dev_secret",
+          "--authenticationDatabase", "admin",
+          "--eval", "db.adminCommand('ping')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ---------- Redis (缓存/会话/设备影子) ----------
+  redis:
+    image: redis:7-alpine
+    container_name: yedall-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes", "--save", "900", "1", "--save", "300", "10"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ---------- InfluxDB (时序数据, 可选) ----------
+  influxdb:
+    profiles: ["timeseries"]
+    container_name: yedall-influxdb
+    image: influxdb:2.7-alpine
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: yedall_influx_dev_32chars_min________
+      DOCKER_INFLUXDB_INIT_ORG: yedall
+      DOCKER_INFLUXDB_INIT_BUCKET: device_metrics
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: yedall-dev-influx-token-replace-in-prod
+    volumes:
+      - influx_data:/var/lib/influxdb2
+    networks:
+      - yedall-net
+
+  # ---------- Auth Service (:3001) ----------
+  iot-auth-service:
+    build:
+      context: ../../backend
+      dockerfile: services/iot-auth-service/Dockerfile
+      args:
+        APT_MIRROR_HOST: ${APT_MIRROR_HOST:-}
+    container_name: yedall-auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      SERVER_PORT: 3001
+      DATABASE_URL: postgres://yedall:yedall_dev_secret@postgres:5432/yedall_platform
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: yedall-dev-jwt-secret-change-in-prod
+      JWT_EXPIRATION: 7200
+      JWT_REFRESH_EXPIRATION: 604800
+      SMS_MOCK: "true"
+      SMS_MOCK_CODE: "123456"
+      RUST_LOG: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ---------- Device Service (:3002) ----------
+  iot-device-service:
+    build:
+      context: ../../backend
+      dockerfile: services/iot-device-service/Dockerfile
+      args:
+        APT_MIRROR_HOST: ${APT_MIRROR_HOST:-}
+    container_name: yedall-device-service
+    ports:
+      - "3002:3002"
+    environment:
+      SERVER_PORT: 3002
+      DATABASE_URL: postgres://yedall:yedall_dev_secret@postgres:5432/yedall_platform
+      REDIS_URL: redis://redis:6379
+      EMQX_URL: tcp://emqx:1883
+      MQTT_CLIENT_ID: yedall-device-service
+      RUST_LOG: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      emqx:
+        condition: service_healthy
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ---------- AI Brain Service (:3003) — YeDall 3.0 新增 ----------
+  ai-brain-service:
+    build:
+      context: ../../backend
+      dockerfile: services/ai-brain-service/Dockerfile
+      args:
+        APT_MIRROR_HOST: ${APT_MIRROR_HOST:-}
+    container_name: yedall-ai-brain
+    ports:
+      - "3003:3003"
+    environment:
+      SERVER_PORT: 3003
+      # DeepSeek API — 开发环境使用 .env.local
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-$$sk-placeholder}"
+      DEEPSEEK_BASE_URL: "https://api.deepseek.com"
+      DEEPSEEK_MODEL: "deepseek-chat"
+      # DeepSeek V4 Pro/Flash（深度推理场景）
+      DEEPSEEK_MODEL_PRO: "deepseek-v4-pro"
+      DEEPSEEK_MODEL_FLASH: "deepseek-v4-flash"
+      # 数据层
+      DATABASE_URL: postgres://yedall:yedall_dev_secret@postgres:5432/yedall_platform
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: yedall-dev-jwt-secret-change-in-prod
+      # 设备上下文（MQTT 设备影子缓存）
+      DEVICE_CONTEXT_CACHE_TTL: 3600
+      # iot-device-service 访问地址（MCP 工具调用）
+      IOT_DEVICE_HOST: iot-device-service
+      IOT_DEVICE_PORT: 3002
+      RUST_LOG: info
+    depends_on:
+      redis:
+        condition: service_healthy
+      iot-device-service:
+        condition: service_healthy
+    networks:
+      - yedall-net
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  yedall-net:
+    driver: bridge
+
+volumes:
+  emqx_data:
+  emqx_log:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  influx_data:

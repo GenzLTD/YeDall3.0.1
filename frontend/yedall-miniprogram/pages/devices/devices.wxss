@@ -1,0 +1,240 @@
+/* pages/devices/devices.wxss — 设备列表样式（对齐 HarmonyOS DeviceCard.ets + HomePage.ets 极简风格） */
+
+.page {
+  min-height: 100vh;
+  background-color: #F5F6F8;
+  padding-bottom: 120rpx;
+}
+
+/* ============ 头部卡片（对齐 HarmonyOS WelcomeCard） ============ */
+
+.header-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  margin: 20rpx 24rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.05);
+}
+
+.header-icon {
+  font-size: 48rpx;
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #EBF0FF;
+  border-radius: 24rpx;
+  margin-right: 24rpx;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  margin-bottom: 8rpx;
+}
+
+.header-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.meta-item {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.meta-dot {
+  font-size: 24rpx;
+  color: #CCCCCC;
+  margin: 0 12rpx;
+}
+
+/* ============ 加载 / 错误 / 空状态 ============ */
+
+.loading-wrap,
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+}
+
+.loading-icon,
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999999;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 12rpx;
+}
+
+.empty-subtitle {
+  font-size: 26rpx;
+  color: #999999;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.retry-btn,
+.scan-btn {
+  background-color: #534AB7 !important;
+  color: #FFFFFF !important;
+  font-size: 28rpx !important;
+  border-radius: 20rpx !important;
+  padding: 16rpx 48rpx !important;
+  border: none !important;
+}
+
+/* ============ 设备列表（对齐 HarmonyOS DeviceCard.ets） ============ */
+
+.device-list {
+  height: calc(100vh - 280rpx);
+  padding: 0 24rpx;
+}
+
+.device-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  margin-bottom: 16rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.05);
+}
+
+.device-card:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
+/* 设备图标（对齐 HarmonyOS DeviceCard Text(getIcon)） */
+
+.device-icon-wrap {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F0F4FF;
+  border-radius: 24rpx;
+  margin-right: 24rpx;
+}
+
+.device-icon {
+  font-size: 48rpx;
+}
+
+/* 设备信息（对齐 HarmonyOS Column） */
+
+.device-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.device-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1A1A1A;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+/* 状态指示灯（对齐 HarmonyOS StatusDot.ets） */
+
+.status-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 8rpx;
+  margin-right: 8rpx;
+}
+
+.status-dot.online {
+  background-color: #4CAF50;
+  box-shadow: 0 2rpx 8rpx 0 rgba(76, 175, 80, 0.25);
+}
+
+.status-dot.offline {
+  background-color: #BDBDBD;
+  box-shadow: none;
+}
+
+.status-text {
+  font-size: 24rpx;
+  margin-right: 12rpx;
+}
+
+.status-text.online {
+  color: #4CAF50;
+}
+
+.status-text.offline {
+  color: #999999;
+}
+
+.meta-sep {
+  font-size: 24rpx;
+  color: #CCCCCC;
+  margin: 0 8rpx;
+}
+
+.device-type {
+  font-size: 24rpx;
+  color: #999999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 箭头（对齐 HarmonyOS Text('›')） */
+
+.arrow {
+  font-size: 40rpx;
+  color: #CCCCCC;
+  margin-left: 12rpx;
+}
+
+/* ============ 列表底部扫描按钮 ============ */
+
+.scan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0 60rpx 0;
+}
+
+.scan-footer .scan-btn {
+  width: 80%;
+}

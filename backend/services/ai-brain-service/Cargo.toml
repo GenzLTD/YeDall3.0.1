@@ -1,0 +1,60 @@
+[package]
+name = "ai-brain-service"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "YeDall 3.0 AI Brain — DeepSeek V4 推理中枢 + MCP 协议服务端"
+
+[dependencies]
+# Zervi Framework
+zervi-common = { path = "../../crates/zervi-common" }
+zervi-config = { path = "../../crates/zervi-config" }
+
+# Web
+axum = { workspace = true }
+axum-extra = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+hyper = { workspace = true }
+http-body-util = { workspace = true }
+
+# 异步运行时
+tokio = { workspace = true, features = ["full"] }
+
+# 序列化
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# HTTP 客户端
+reqwest = { workspace = true }
+
+# 数据库 / Redis
+sqlx = { workspace = true }
+redis = { workspace = true }
+
+# 日志
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# 错误处理
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+validator = { workspace = true }
+config = { workspace = true }
+
+# JWT（与 iot-auth-service 共用密钥验证 Access Token）
+jsonwebtoken = { workspace = true }
+
+# 工具库
+chrono = { workspace = true }
+uuid = { workspace = true }
+bytes = { workspace = true }
+once_cell = { workspace = true }
+
+# 流式处理
+futures = { workspace = true }
+
+[dev-dependencies]
+wiremock = "0.6"
+tokio-test = "0.4"

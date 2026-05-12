@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "EntryAbility_desc",
+      "value": "Ctrl4U HarmonyOS App"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Ctrl4U"
+    },
+    {
+      "name": "reason_biometric",
+      "value": "用于生物识别认证"
+    },
+    {
+      "name": "reason_location",
+      "value": "用于获取位置信息"
+    },
+    {
+      "name": "reason_internet",
+      "value": "用于网络通信"
+    },
+    {
+      "name": "reason_antipeep",
+      "value": "用于防窥屏保护"
+    },
+    {
+      "name": "reason_bluetooth",
+      "value": "用于扫描和连接附近的 IoT 智能设备"
+    }
+  ]
+}

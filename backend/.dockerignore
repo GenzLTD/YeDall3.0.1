@@ -1,0 +1,38 @@
+# YeDall 3.0 — Docker 构建上下文忽略规则
+# 放置在 backend/ 目录下（与 Cargo.toml 同级）
+
+# ─── 版本控制 ──────────────────────────────────────────
+.git
+.gitignore
+
+# ─── 编辑器 / IDE ─────────────────────────────────────
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ─── Rust 构建产物（由 builder stage 重新编译）────────
+target/
+
+# ─── 前端 / 小程序（不属于后端构建上下文）────────────
+frontend/
+miniprogram/
+harmonyos/
+embed-dev-kit/
+
+# ─── 文档 / 脚本（不需要打入镜像）──────────────────
+docs/
+scripts/
+*.md
+
+# ─── 环境变量文件（避免敏感信息打入镜像）────────────
+.env
+.env.local
+.env.*.local
+
+# ─── CI / 测试产物 ────────────────────────────────────
+coverage/
+*.lcov
+.clippy.toml

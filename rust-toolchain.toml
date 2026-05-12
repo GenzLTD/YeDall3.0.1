@@ -1,0 +1,6 @@
+# Aligns with backend/Cargo.toml [workspace.package] rust-version.
+# rustup uses this when running `cargo` from any subdirectory (e.g. backend/).
+[toolchain]
+channel = "1.95"
+components = ["rustfmt", "clippy"]
+profile = "default"

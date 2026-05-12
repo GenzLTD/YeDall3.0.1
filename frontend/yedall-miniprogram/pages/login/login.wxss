@@ -1,0 +1,138 @@
+/* pages/login/login.wxss — 登录页样式（对齐 HarmonyOS 极简风格） */
+
+.page {
+  min-height: 100vh;
+  background-color: #F5F6F8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ============ 品牌 Logo 区域（对齐 HarmonyOS brand 锚点） ============ */
+
+.brand-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 180rpx;
+  padding-bottom: 60rpx;
+}
+
+.brand-logo {
+  font-size: 120rpx;
+  width: 200rpx;
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #EBF0FF;
+  border-radius: 48rpx;
+  margin-bottom: 32rpx;
+}
+
+.brand-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  margin-bottom: 12rpx;
+}
+
+.brand-slogan {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* ============ 登录卡片（对齐 HarmonyOS 极简卡片） ============ */
+
+.login-card {
+  width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 48rpx;
+  background-color: #FFFFFF;
+  border-radius: 28rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0, 0, 0, 0.06);
+}
+
+.login-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  margin-bottom: 12rpx;
+}
+
+.login-subtitle {
+  font-size: 26rpx;
+  color: #999999;
+  margin-bottom: 56rpx;
+}
+
+/* 错误提示 */
+
+.error-wrap {
+  width: 100%;
+  padding: 16rpx 24rpx;
+  background-color: #FFF5F5;
+  border-radius: 12rpx;
+  margin-bottom: 32rpx;
+}
+
+.error-text {
+  font-size: 24rpx;
+  color: #E53935;
+}
+
+/* 快捷登录按钮（对齐 HarmonyOS 风格） */
+
+.login-btn {
+  width: 100% !important;
+  height: 96rpx !important;
+  font-size: 32rpx !important;
+  color: #FFFFFF !important;
+  background-color: #534AB7 !important;
+  border-radius: 48rpx !important;
+  border: none !important;
+  margin-bottom: 24rpx;
+}
+
+.login-btn:active {
+  opacity: 0.85;
+}
+
+.login-btn[disabled] {
+  background-color: #B39DDB !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 手机登录按钮（开发中） */
+
+.sms-btn {
+  width: 100% !important;
+  height: 96rpx !important;
+  font-size: 32rpx !important;
+  color: #534AB7 !important;
+  background-color: #F3EEFF !important;
+  border-radius: 48rpx !important;
+  border: none !important;
+}
+
+.sms-btn[disabled] {
+  color: #B39DDB !important;
+  background-color: #F9F5FF !important;
+}
+
+/* ============ 底部提示 ============ */
+
+.footer {
+  position: fixed;
+  bottom: 60rpx;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.footer-text {
+  font-size: 22rpx;
+  color: #CCCCCC;
+}

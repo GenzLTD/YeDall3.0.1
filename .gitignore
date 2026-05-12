@@ -1,0 +1,86 @@
+# ========== 环境变量 ==========
+.env
+.env.local
+.env.*.local
+infra/docker/.env
+
+# ========== macOS ==========
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ========== IDE / 本地助手 ==========
+.idea/
+.vscode/
+.workbuddy/
+*.iml
+*.ipr
+*.iws
+
+# ========== Rust/Cargo ==========
+backend/target/
+**/target/
+
+# ========== Flutter/Dart ==========
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+
+# ========== Node.js ==========
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# ========== 鸿蒙 HarmonyOS ==========
+# 本地模拟器系统镜像（多 GB，勿提交）
+frontend/yedall-harmonyos/AppProject/system-image/
+# 本机签名配置（常含 ~/.ohos 绝对路径与加密口令，勿提交；用 build-profile.json5.example）
+frontend/yedall-harmonyos/AppProject/build-profile.json5
+# 签名私钥（勿提交公共仓库；本地保留文件即可）
+**/*.p12
+**/signing/**/*.p12
+**/signing/material/*.p12
+**/oh_modules/
+**/.hvigor/
+**/.cxx/
+**/.clangd
+**/.clang-format
+**/.clang-tidy
+**/.test/
+**/.appanalyzer/
+frontend/yedall-harmonyos/**/build/
+
+# ========== Android ==========
+**/.gradle/
+**/*.apk
+**/local.properties
+
+# ========== 小程序 ==========
+**/miniprogram_npm/
+# 微信开发者工具本地私有配置（可能含云环境等）
+**/project.private.config.json
+
+# ========== Wukong（实验项目，不提交） ==========
+/Wukong/
+
+# ========== 构建产物 ==========
+**/*.exe
+**/*.dll
+**/*.so
+**/*.dylib
+构建PPT/
+
+# ========== 日志 ==========
+*.log
+**/logs/
+
+# ========== 临时文件 ==========
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.__*

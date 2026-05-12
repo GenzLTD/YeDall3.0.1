@@ -1,0 +1,120 @@
+<!--pages/home/home.wxml — 首页（对齐 HarmonyOS HomePage.ets 截图 v2.0）-->
+<view class="page">
+
+  <!-- 顶部导航栏（对齐 HarmonyOS TopBar） -->
+  <view class="topbar">
+    <view class="topbar-btn" bindtap="toggleMenu">
+      <text class="topbar-icon">☰</text>
+    </view>
+    <view class="topbar-logo">
+      <!-- Logo 渐变色通过 logo-text-gradient 类实现 -->
+      <text class="logo-text logo-text-gradient">YEDALL</text>
+    </view>
+    <view class="topbar-btn" bindtap="onNotification">
+      <text class="topbar-icon">🔔</text>
+      <view wx:if="{{ unreadCount > 0 }}" class="badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</view>
+    </view>
+  </view>
+
+  <!-- 快捷菜单浮层（对齐 HarmonyOS QuickMenuOverlay） -->
+  <view wx:if="{{ showMenu }}" class="menu-mask" bindtap="toggleMenu"></view>
+  <view class="menu-overlay {{ showMenu ? 'show' : '' }}">
+    <view class="menu-user">
+      <view class="menu-avatar">👤</view>
+      <text class="menu-username">{{ userName }}</text>
+      <text class="menu-userid">{{ userIdText }}</text>
+    </view>
+    <view class="menu-divider"></view>
+    <view class="menu-item" bindtap="onGoToCtrl4U">
+      <text class="menu-item-icon">🛡️</text>
+      <text class="menu-item-text">Ctrl4U 安全控制台</text>
+    </view>
+    <view class="menu-item" bindtap="onGoToProfile">
+      <text class="menu-item-icon">👤</text>
+      <text class="menu-item-text">我的</text>
+    </view>
+    <view class="menu-item" bindtap="onGoToSettings">
+      <text class="menu-item-icon">⚙️</text>
+      <text class="menu-item-text">设置</text>
+    </view>
+    <view class="menu-divider"></view>
+    <view class="menu-item menu-logout" bindtap="onLogout">
+      <text class="menu-item-icon">🚪</text>
+      <text class="menu-item-text logout-text">退出登录</text>
+    </view>
+    <text class="menu-version">YeDall v3.0.1 · HarmonyOS</text>
+  </view>
+
+  <!-- 主视觉区域 (Hero Section) — 浅蓝渐变背景 + 3D吉祥物 -->
+  <view class="hero-panel" bindtap="onPlayAnimation">
+    <!-- 吉祥物图片（需准备 3D小鹿图片资源） -->
+    <view class="hero-mascot">
+      <!-- 暂用 emoji 占位，上线前替换为 <image src="/images/mascot_deer.png" /> -->
+      <text class="mascot-placeholder">🦌</text>
+    </view>
+    <!-- 状态文字在卡片下方 -->
+    <view class="hero-label">
+      <text class="hero-label-icon">💍</text>
+      <text class="hero-label-text">{{ isPlaying ? '🎬 设备交互动画中…' : '💍 环形设备实时状态' }}</text>
+    </view>
+  </view>
+
+  <!-- 快捷控制区（对齐 HarmonyOS QuickDeviceGrid，2列，按状态着色） -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">快捷控制</text>
+      <text class="section-more" bindtap="onGoToDevices">全部设备 ›</text>
+    </view>
+    <view class="device-grid">
+      <view
+        wx:for="{{ quickDevices }}"
+        wx:key="id"
+        class="device-grid-item {{ item.status === 'online' ? 'online-bg' : 'offline-bg' }}"
+        data-id="{{ item.id }}"
+        bindtap="onQuickDeviceTap"
+      >
+        <view class="grid-icon-wrapper">
+          <text class="grid-icon">{{ item.type === 'light' ? '💡' : item.type === 'switch' ? '🔌' : item.type === 'ac' ? '❄️' : '📱' }}</text>
+        </view>
+        <view class="grid-bottom">
+          <text class="grid-name">{{ item.name }}</text>
+          <view class="grid-status-capsule {{ item.status === 'online' ? 'online' : 'offline' }}">
+            {{ item.status === 'online' ? 'ON' : 'OFF' }}
+          </view>
+        </view>
+      </view>
+      <!-- 最多只显示2个快捷设备，不显示"添加设备"按钮 -->
+    </view>
+  </view>
+
+  <!-- AI 智能助手入口（对齐 HarmonyOS AiPreviewCard） -->
+  <view class="ai-preview-card" bindtap="onGoToAI">
+    <view class="ai-preview-icon">🧠</view>
+    <view class="ai-preview-info">
+      <text class="ai-preview-title">AI 智能助手</text>
+      <text class="ai-preview-desc">问我任何问题，帮你管理设备、规划场景</text>
+    </view>
+    <text class="ai-preview-arrow">›</text>
+  </view>
+
+  <!-- 功能快捷入口（对齐 HarmonyOS QuickEntryRow，彩色圆形背景） -->
+  <view class="quick-entry-row">
+    <view class="quick-entry-item" bindtap="onGoToDevices">
+      <view class="entry-icon entry-icon-blue">📱</view>
+      <text class="entry-label">设备控制</text>
+    </view>
+    <view class="quick-entry-item" bindtap="onGoToCtrl4U">
+      <view class="entry-icon entry-icon-pink">🛡️</view>
+      <text class="entry-label">Ctrl4U</text>
+    </view>
+    <view class="quick-entry-item" bindtap="onGoToMembers">
+      <view class="entry-icon entry-icon-slate">👥</view>
+      <text class="entry-label">成员管理</text>
+    </view>
+    <view class="quick-entry-item" bindtap="onGoToMessages">
+      <view class="entry-icon entry-icon-amber">🔔</view>
+      <text class="entry-label">消息中心</text>
+    </view>
+  </view>
+
+</view>

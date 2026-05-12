@@ -1,0 +1,479 @@
+/* pages/home/home.wxss — 首页样式（对齐 HarmonyOS HomePage.ets 截图 v2.0）*/
+
+.page {
+  background-color: #F5F6F8;
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+}
+
+/* ========== 顶部导航栏（对齐 TopBar） ========== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 24rpx;
+  background: #FFFFFF;
+  border-bottom: 0.5px solid #E0E0E0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+}
+
+.topbar-btn:active {
+  background: #F0F0F0;
+}
+
+.topbar-icon {
+  font-size: 36rpx;
+}
+
+.topbar-logo {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Logo 渐变色 — 微信小程序不支持 background-clip:text，用渐变图片代替 */
+.logo-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+  letter-spacing: 4rpx;
+}
+
+/* 渐变 Logo 备选方案：使用视图渐变层级覆盖 */
+.logo-text-gradient {
+  background: linear-gradient(90deg, #FF9800, #F44336, #9C27B0);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.badge {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  background: #E53935;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8rpx;
+}
+
+/* ========== 快捷菜单浮层（对齐 QuickMenuOverlay） ========== */
+.menu-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 480rpx;
+  height: 100vh;
+  background: #FFFFFF;
+  z-index: 201;
+  transform: translateX(-100%);
+  transition: transform 0.18s ease;
+  padding: 40rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.menu-overlay.show {
+  transform: translateX(0);
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 0 24rpx;
+}
+
+.menu-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #F0EEFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  margin-bottom: 16rpx;
+}
+
+.menu-username {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+}
+
+.menu-userid {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.menu-divider {
+  height: 1px;
+  background: #E0E0E0;
+  margin: 16rpx 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.menu-item:active {
+  background: #F5F5F5;
+}
+
+.menu-item-icon {
+  font-size: 36rpx;
+  margin-right: 20rpx;
+}
+
+.menu-item-text {
+  font-size: 28rpx;
+  color: #1A1A1A;
+}
+
+.menu-logout .menu-item-text,
+.logout-text {
+  color: #E53935;
+}
+
+.menu-version {
+  position: absolute;
+  bottom: 60rpx;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+/* ========== 主视觉区域 Hero Section（对齐截图） ========== */
+.hero-panel {
+  margin: 20rpx 24rpx;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E8F4FC 0%, #B8E0F0 100%);
+  /* 高度自适应，保持内容居中 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0 20rpx;
+}
+
+.hero-mascot {
+  width: 320rpx;
+  height: 320rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 200rpx;
+}
+
+.mascot-placeholder {
+  font-size: 200rpx;
+}
+
+.hero-label {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.hero-label-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.hero-label-text {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+/* ========== 欢迎卡片（对齐 WelcomeCard） ========== */
+.welcome-card {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  margin: 20rpx 24rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 4rpx 16rpx 0 rgba(0,0,0,0.06);
+}
+
+.welcome-icon {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 28rpx;
+  background: #EBF0FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  flex-shrink: 0;
+}
+
+.welcome-info {
+  margin-left: 24rpx;
+  flex: 1;
+}
+
+.welcome-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+}
+
+.welcome-stats {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.stat-item.online {
+  color: #4CAF50;
+}
+
+.stat-dot {
+  margin: 0 10rpx;
+  color: #CCCCCC;
+  font-size: 24rpx;
+}
+
+/* ========== 快捷控制区（对齐 QuickDeviceGrid） ========== */
+.section {
+  margin: 20rpx 24rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+}
+
+.section-more {
+  font-size: 26rpx;
+  color: #4A90D9;
+}
+
+.device-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+/* 在线设备卡片 - 浅蓝底色 */
+.device-grid-item.online-bg {
+  background: #F0F8FF;
+}
+
+/* 离线设备卡片 - 浅灰底色 */
+.device-grid-item.offline-bg {
+  background: #F5F5F5;
+}
+
+.device-grid-item {
+  border-radius: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx 0 rgba(0,0,0,0.05);
+}
+
+.device-grid-item:active {
+  opacity: 0.85;
+}
+
+.grid-icon-wrapper {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  margin-bottom: 12rpx;
+  background: #EBF0FF;
+}
+
+.grid-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.grid-name {
+  font-size: 26rpx;
+  color: #1A1A1A;
+  margin-bottom: 0;
+}
+
+/* ON/OFF 胶囊标签 */
+.grid-status-capsule {
+  font-size: 22rpx;
+  font-weight: bold;
+  border-radius: 12rpx;
+  padding: 4rpx 16rpx;
+}
+
+.grid-status-capsule.online {
+  background: #4CAF50;
+  color: #FFFFFF;
+}
+
+.grid-status-capsule.offline {
+  background: #E0E0E0;
+  color: #999999;
+}
+
+/* ========== AI 智能助手卡片（对齐 AiPreviewCard） ========== */
+.ai-preview-card {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  margin: 20rpx 24rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 4rpx 12rpx 0 rgba(0,0,0,0.05);
+}
+
+.ai-preview-card:active {
+  opacity: 0.85;
+}
+
+.ai-preview-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  background: #F3EEFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  flex-shrink: 0;
+}
+
+.ai-preview-info {
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.ai-preview-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1A1A1A;
+}
+
+.ai-preview-desc {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.ai-preview-arrow {
+  font-size: 36rpx;
+  color: #CCCCCC;
+  flex-shrink: 0;
+}
+
+/* ========== 功能快捷入口（对齐 QuickEntryRow） ========== */
+.quick-entry-row {
+  display: flex;
+  justify-content: space-around;
+  margin: 20rpx 24rpx;
+  padding: 24rpx 0;
+}
+
+.quick-entry-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quick-entry-item:active {
+  opacity: 0.7;
+}
+
+/* 彩色圆形背景图标 */
+.entry-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  margin-bottom: 8rpx;
+  box-shadow: 0 4rpx 12rpx 0 rgba(0,0,0,0.08);
+  color: #FFFFFF;
+}
+
+/* 设备控制 - 蓝色 */
+.entry-icon-blue {
+  background: #4A90D9;
+}
+
+/* Ctrl4U - 粉色 */
+.entry-icon-pink {
+  background: #E91E63;
+}
+
+/* 成员管理 - 灰蓝色 */
+.entry-icon-slate {
+  background: #78909C;
+}
+
+/* 消息中心 - 琥珀色 */
+.entry-icon-amber {
+  background: #FFA000;
+}
+
+.entry-label {
+  font-size: 22rpx;
+  color: #666666;
+}

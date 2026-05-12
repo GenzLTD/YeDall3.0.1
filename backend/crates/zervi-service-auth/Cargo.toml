@@ -1,0 +1,14 @@
+[package]
+name = "zervi-service-auth"
+version.workspace = true
+edition.workspace = true
+description = "Zervi Framework - 服务间 JWT 认证"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+chrono.workspace = true
+jsonwebtoken.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true

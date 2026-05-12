@@ -1,0 +1,49 @@
+{
+  "routerMap": [
+    {
+      "name": "LaunchGate",
+      "pageSourceFile": "src/main/ets/views/LaunchGate.ets",
+      "buildFunction": "LaunchGateBuilder"
+    },
+    {
+      "name": "LoginPage",
+      "pageSourceFile": "src/main/ets/views/LoginPage.ets",
+      "buildFunction": "LoginPageBuilder"
+    },
+    {
+      "name": "HomePage",
+      "pageSourceFile": "src/main/ets/views/HomePage.ets",
+      "buildFunction": "HomePageBuilder"
+    },
+    {
+      "name": "AiChatPage",
+      "pageSourceFile": "src/main/ets/views/AiChatPage.ets",
+      "buildFunction": "AiChatPageBuilder"
+    },
+    {
+      "name": "Ctrl4UIndex",
+      "pageSourceFile": "src/main/ets/views/Ctrl4UIndex.ets",
+      "buildFunction": "Ctrl4UIndexBuilder"
+    },
+    {
+      "name": "SettingsPage",
+      "pageSourceFile": "src/main/ets/views/SettingsPage.ets",
+      "buildFunction": "SettingsPageBuilder"
+    },
+    {
+      "name": "DeviceListPage",
+      "pageSourceFile": "src/main/ets/views/DeviceListPage.ets",
+      "buildFunction": "DeviceListPageBuilder"
+    },
+    {
+      "name": "DeviceDetailPage",
+      "pageSourceFile": "src/main/ets/views/DeviceDetailPage.ets",
+      "buildFunction": "DeviceDetailPageBuilder"
+    },
+    {
+      "name": "UserManual",
+      "pageSourceFile": "src/main/ets/views/UserManual.ets",
+      "buildFunction": "UserManualBuilder"
+    }
+  ]
+}

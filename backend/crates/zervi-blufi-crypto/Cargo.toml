@@ -1,0 +1,18 @@
+[package]
+name = "zervi-blufi-crypto"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "YeDall 3.0 — BluFi AES-128-OFB 加解密与帧解析"
+rust-version.workspace = true
+
+[dependencies]
+aes = { workspace = true }
+cipher = { workspace = true }
+ofb = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+criterion = "0.5"
