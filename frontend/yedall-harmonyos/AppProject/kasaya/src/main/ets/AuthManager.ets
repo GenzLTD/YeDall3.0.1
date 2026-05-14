@@ -1,19 +1,21 @@
 /**
- * Token 生命周期管理 — 对齐 Flutter `core/auth_manager.dart`
+ * Token 生命周期 — 对齐 Flutter `core/auth_manager.dart`。
  *
- * - restoreSession() 启动恢复
- * - handleLogin() 登录后存储
- * - refreshAccessToken() 刷新（排队防并发）
- * - 过期前 5 分钟自动刷新
- * - 401 时自动重试（由 ApiClient 调用）
+ * - `restoreSession()` 冷启动恢复
+ * - `handleLogin()` 登录成功后写入存储并启动刷新定时器
+ * - `refreshAccessToken()` 刷新（单飞 + 队列合并）
+ * - 过期前 5 分钟主动刷新
+ * - 401 时由 `ApiClient` 触发刷新并重试
+ *
+ * 登录态 UI 同步：不依赖 `AppStorage`；通过 `initKasaya(..., { onLoggedInChanged })` 由宿主注入。
  */
 import { http } from '@kit.NetworkKit'
 import hilog from '@ohos.hilog'
-import { Config } from './Config'
+import { getKasayaAuthBaseUrl, getKasayaRequestTimeoutMs, notifyKasayaLoggedInChanged } from './KasayaBootstrap'
 import * as Storage from './TokenStorage'
 import { SaveLoginParams } from './TokenStorage'
 
-const TAG = 'YeDall_AuthManager'
+const TAG = 'Kasaya_AuthManager'
 
 let refreshTimerId: number | null = null
 let isRefreshing: boolean = false
@@ -39,13 +41,13 @@ interface RefreshResponse {
   data: RefreshData;
 }
 
-// ---- init ---- //
-
 export async function restoreSession(): Promise<boolean> {
   const token = await Storage.getAccessToken()
   const expiryMs = await Storage.getTokenExpiryMs()
 
-  if (!token || !expiryMs) return false
+  if (!token || !expiryMs) {
+    return false
+  }
 
   const now = Date.now()
   if (now >= expiryMs) {
@@ -63,12 +65,10 @@ export async function restoreSession(): Promise<boolean> {
 
   currentUserId = await Storage.getUserId()
   isLoggedIn = true
-  AppStorage.setOrCreate('isLoggedIn', true)
+  notifyKasayaLoggedInChanged(true)
   startRefreshTimer()
   return true
 }
-
-// ---- login ---- //
 
 export async function handleLogin(params: LoginParams): Promise<void> {
   const expiryMs = Date.now() + (params.expiresInSeconds * 1000)
@@ -83,11 +83,9 @@ export async function handleLogin(params: LoginParams): Promise<void> {
 
   currentUserId = params.userId
   isLoggedIn = true
-  AppStorage.setOrCreate('isLoggedIn', true)
+  notifyKasayaLoggedInChanged(true)
   startRefreshTimer()
 }
-
-// ---- refresh ---- //
 
 export function refreshAccessToken(): Promise<string | null> {
   if (isRefreshing) {
@@ -103,18 +101,21 @@ async function doRefresh(): Promise<string | null> {
 
   try {
     const rt = await Storage.getRefreshToken()
-    if (!rt) throw new Error('No refresh token')
+    if (!rt) {
+      throw new Error('No refresh token')
+    }
 
     const httpRequest = http.createHttp()
+    const timeout = getKasayaRequestTimeoutMs()
     const resp = await httpRequest.request(
-      `${Config.AUTH_BASE_URL}/api/auth/refresh`,
+      `${getKasayaAuthBaseUrl()}/api/auth/refresh`,
       {
         method: http.RequestMethod.POST,
         header: { 'Content-Type': 'application/json' },
         extraData: JSON.stringify({ refresh_token: rt }),
         expectDataType: http.HttpDataType.STRING,
-        connectTimeout: Config.REQUEST_TIMEOUT,
-        readTimeout: Config.REQUEST_TIMEOUT
+        connectTimeout: timeout,
+        readTimeout: timeout
       }
     )
     httpRequest.destroy()
@@ -153,16 +154,16 @@ async function doRefresh(): Promise<string | null> {
   }
 }
 
-// ---- timer ---- //
-
 function startRefreshTimer(): void {
   stopRefreshTimer()
   Storage.getTokenExpiryMs().then((expiryMs) => {
-    if (!expiryMs) return
+    if (!expiryMs) {
+      return
+    }
 
     const now = Date.now()
     const remainingMs = expiryMs - now
-    const delayMs = remainingMs - 300000 // 提前 5 分钟
+    const delayMs = remainingMs - 300000
 
     if (delayMs <= 0) {
       doRefresh()
@@ -180,23 +181,22 @@ function stopRefreshTimer(): void {
   }
 }
 
-// ---- logout ---- //
-
 export async function logout(): Promise<void> {
   try {
     const token = await Storage.getAccessToken()
     if (token) {
       const httpRequest = http.createHttp()
+      const timeout = getKasayaRequestTimeoutMs()
       httpRequest.request(
-        `${Config.AUTH_BASE_URL}/api/auth/logout`,
+        `${getKasayaAuthBaseUrl()}/api/auth/logout`,
         {
           method: http.RequestMethod.POST,
           header: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          connectTimeout: Config.REQUEST_TIMEOUT,
-          readTimeout: Config.REQUEST_TIMEOUT
+          connectTimeout: timeout,
+          readTimeout: timeout
         }
       )
       httpRequest.destroy()
@@ -211,11 +211,9 @@ async function forceLogout(): Promise<void> {
   stopRefreshTimer()
   isLoggedIn = false
   currentUserId = null
-  AppStorage.setOrCreate('isLoggedIn', false)
+  notifyKasayaLoggedInChanged(false)
   await Storage.clearAll()
 }
-
-// ---- helpers ---- //
 
 function resolveQueue(token: string | null): void {
   const q = refreshQueue

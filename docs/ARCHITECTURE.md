@@ -23,6 +23,21 @@ backend/
 └── services/*         # 可部署微服务二进制
 ```
 
+## 鸿蒙客户端：Kasaya 共享 HAR
+
+YeDall 鸿蒙工程在 `frontend/yedall-harmonyos/AppProject/` 下将 **跨产品线复用** 的客户端能力收敛为 **`kasaya` HAR**（与 `entry` 并列于 `build-profile.json5` 的 `modules`）：
+
+| 组件 | 职责 |
+|------|------|
+| **KasayaBootstrap** | `initKasaya()` 注入鉴权基址与 HTTP 超时；可选 `onLoggedInChanged` 将登录态同步到宿主（Kasaya 不依赖 `AppStorage`）。 |
+| **TokenStorage** / **AuthManager** | Token 持久化与会话生命周期（对齐 Flutter `AuthManager` / secure storage 思路）。 |
+| **ApiClient** | 任意 URL：Bearer 注入、401 刷新并重试。 |
+| **AuthApi** | `iot-auth-service` 公共登录路径（如 quick login）。 |
+
+**非职责**：设备域 / AI 域业务 API、页面与路由仍留在 `entry`。**Zervi** 命名继续用于 **Rust** `zervi-*` crate；**Kasaya** 仅指鸿蒙侧该 HAR，避免与后端框架包混称。
+
+详细约定与初始化示例见 `frontend/yedall-harmonyos/AppProject/kasaya/README.md`。
+
 ## 与 U 盘框架包的关系
 
 便携包中的 `examples/minimal-service` 等使用 **workspace 内 path** 引用 `crates/common`。3.0 仓库中 **不会** 把该 workspace 与主 `backend/Cargo.toml` 混编，避免双份 common；需要跑示例时：

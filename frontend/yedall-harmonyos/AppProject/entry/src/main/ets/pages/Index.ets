@@ -1,11 +1,20 @@
 // Index.ets — 步骤4：恢复 restoreSession + LaunchGate 导航
 
 import hilog from '@ohos.hilog'
-import * as AuthManager from '../common/AuthManager'
+import * as AuthManager from 'kasaya'
 import { Config } from '../common/Config'
 import { LaunchGateBuilder, setLaunchGateNextPage } from '../views/LaunchGate'
 import { LoginPageBuilder } from '../views/LoginPage'
 import { HomePageBuilder } from '../views/HomePage'
+import { Ctrl4UIndexBuilder } from '../views/Ctrl4UIndex'
+import { DeviceListPageBuilder } from '../views/DeviceListPage'
+import { DeviceDetailPageBuilder } from '../views/DeviceDetailPage'
+import { SettingsPageBuilder } from '../views/SettingsPage'
+import { AiChatPageBuilder } from '../views/AiChatPage'
+import { UserManualBuilder } from '../views/UserManual'
+import { MemberPageBuilder } from '../views/MemberPage'
+import { MessageCenterPageBuilder } from '../views/MessageCenterPage'
+import { HelpFeedbackPageBuilder } from '../views/HelpFeedbackPage'
 
 const TAG = 'YeDall_Splash'
 const RESTORE_TIMEOUT_MS = 8000
@@ -39,19 +48,17 @@ struct Index {
       }
     })
 
-    if (sessionOk) {
-      this.message = '会话已恢复，进入安全验证...'
-      setTimeout(() => {
+    // 等待 splash 显示一瞬后，根据会话状态导航
+    setTimeout(() => {
+      if (sessionOk) {
+        this.message = '会话已恢复，进入安全验证...'
         setLaunchGateNextPage('HomePage')
-        this.pageStack.pushPathByName('LaunchGate', undefined)
-      }, 400)
-    } else {
-      this.message = '需要登录，进入安全验证...'
-      setTimeout(() => {
+      } else {
+        this.message = '需要登录，进入安全验证...'
         setLaunchGateNextPage('LoginPage')
-        this.pageStack.pushPathByName('LaunchGate', undefined)
-      }, 500)
-    }
+      }
+      this.pageStack.pushPathByName('LaunchGate', undefined)
+    }, 600)
   }
 
   @Builder
@@ -62,6 +69,24 @@ struct Index {
       LoginPageBuilder()
     } else if (name === 'HomePage') {
       HomePageBuilder()
+    } else if (name === 'Ctrl4UIndex') {
+      Ctrl4UIndexBuilder()
+    } else if (name === 'DeviceListPage') {
+      DeviceListPageBuilder()
+    } else if (name === 'DeviceDetailPage') {
+      DeviceDetailPageBuilder(param)
+    } else if (name === 'SettingsPage') {
+      SettingsPageBuilder()
+    } else if (name === 'AiChatPage') {
+      AiChatPageBuilder()
+    } else if (name === 'UserManual') {
+      UserManualBuilder()
+    } else if (name === 'MemberPage') {
+      MemberPageBuilder()
+    } else if (name === 'MessageCenterPage') {
+      MessageCenterPageBuilder()
+    } else if (name === 'HelpFeedbackPage') {
+      HelpFeedbackPageBuilder()
     } else {
       Column() {
         Text('404: ' + name)
@@ -82,6 +107,11 @@ struct Index {
           .fontWeight(FontWeight.Medium)
           .fontColor('#1a1a2e')
 
+        Text('设备上下文记忆 · AI 主动式智能家居')
+          .fontSize(11)
+          .fontColor('#8EC8E8')
+          .margin({ top: 4 })
+
         Row({ space: 8 }) {
           if (this.loading) {
             LoadingProgress()
@@ -94,11 +124,6 @@ struct Index {
             .fontColor('#999999')
         }
         .margin({ top: 32 })
-
-        Text('Step 4: 运行时测试')
-          .fontSize(12)
-          .fontColor('#4A90D9')
-          .margin({ top: 24 })
       }
       .width('100%')
       .height('100%')
@@ -107,7 +132,6 @@ struct Index {
       .backgroundColor(Color.White)
     }
     .hideTitleBar(true)
-    .hideBackButton(true)
     .navDestination(this.pageMap)
   }
 }

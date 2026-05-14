@@ -11,7 +11,7 @@
 | 入口流程 | ✅ Splash → Login → Home | ✅ Splash → Login → Home | ✅ Splash → Login → Home |
 | 鉴权模型 | ✅ quick login + Token 生命周期 | ✅ quick login + Token 生命周期 | ✅ quick login + Token 生命周期 |
 | Token 存储 | ✅ flutter_secure_storage | ✅ wx.setStorageSync | ✅ @ohos.data.preferences |
-| API 客户端 | ✅ 统一 ApiClient（Bearer + 401重试） | ✅ 统一 api.js（Bearer + 401重试） | ✅ 统一 ApiClient.ets（Bearer + 401重试） |
+| API 客户端 | ✅ 统一 ApiClient（Bearer + 401重试） | ✅ 统一 api.js（Bearer + 401重试） | ✅ `kasaya`：`ApiClient`（HAR） |
 | 响应模型 | ✅ ApiResponse\<T\> + 5 DTO | ✅ ApiResponse + 5 DTO | ✅ ApiResponse\<T\> + 5 DTO |
 | 用户模型 | ✅ User + UserInfo | ✅ User + UserInfo | ✅ UserInfo |
 | 组织模型 | ✅ OrgInfo | ✅ OrgInfo | ✅ OrgInfo |
@@ -81,9 +81,9 @@ function request(url, options = {}) {
 | | 修复前 | 修复后 |
 |------|--------|--------|
 | Config.ets | ❌ 不存在（README 提及但未创建） | ✅ `common/Config.ets`（Base URL + envMode） |
-| 网络模块 | ❌ 无 | ✅ `common/ApiClient.ets`（@ohos.net.http + Bearer + 401） |
-| Token 管理 | ❌ 无 | ✅ `common/AuthManager.ets` + `common/TokenStorage.ets` |
-| 登录流程 | ❌ 无 | ✅ `pages/LoginPage.ets`（quick 登录） |
+| 网络模块 | ❌ 无 | ✅ `kasaya/ApiClient.ets`（`@kit.NetworkKit` + Bearer + 401） |
+| Token 管理 | ❌ 无 | ✅ `kasaya`：`AuthManager` + `TokenStorage` |
+| 登录流程 | ❌ 无 | ✅ `views/LoginPage.ets` + `kasaya/AuthApi`（quick 登录） |
 | 入口页 | ❌ 硬刷脸，无法跳过 | ✅ `pages/Index.ets`（SplashPage Token 恢复） |
 | 主壳 | ❌ 无 | ✅ `pages/HomePage.ets`（Tab 设备/AI/我的 + Ctrl4U 入口） |
 | Ctrl4U 安全 | ✅ 存在但与 YeDall 混合 | ✅ 隔离到 `pages/Ctrl4UIndex.ets`，从 HomePage 的「我的」Tab 进入 |
@@ -91,16 +91,14 @@ function request(url, options = {}) {
 **变更文件**：
 
 ```
-common/Config.ets         [新] 环境配置
-common/ApiClient.ets      [新] HTTP 客户端
-common/AuthManager.ets    [新] Token 生命周期
-common/TokenStorage.ets   [新] 持久化存储
-pages/Index.ets           [改] Ctrl4U → SplashPage
-pages/LoginPage.ets       [新] 登录页
-pages/HomePage.ets        [新] Tab 主壳
-pages/Ctrl4UIndex.ets     [移] 原 Index.ets 保留安全功能
-entryability/EntryAbility.ets [改] TAG + 注释
-main_pages.json           [改] 路由注册
+common/Config.ets              [新] 环境配置（仅宿主；鉴权基址注入 Kasaya）
+kasaya/*                      [新] HAR：ApiClient / AuthManager / TokenStorage / AuthApi
+pages/Index.ets               [改] Ctrl4U → SplashPage
+views/LoginPage.ets           [新] 登录页
+views/HomePage.ets            [新] Tab 主壳
+views/Ctrl4UIndex.ets         [移] 原 Index.ets 保留安全功能
+entryability/EntryAbility.ets [改] onCreate → initKasaya + 加载 Splash
+main_pages.json               [改] 路由注册
 ```
 
 ---

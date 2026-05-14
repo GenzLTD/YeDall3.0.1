@@ -1,6 +1,10 @@
 /**
  * 后端 API 基地址 — 对齐 Flutter AppConfig / Miniprogram config.js
  *
+ * 与 **Kasaya** 分工：本文件保留「全环境矩阵」（auth / device / ai、AI 模式、DeepSeek 等）。
+ * 鉴权基地址与请求超时在 `EntryAbility.onCreate` 中通过 `initKasaya()` 注入 Kasaya；
+ * Kasaya 内仅依赖该注入值，避免 HAR 反向依赖本文件。
+ *
  * 环境切换：
  * - dev（默认）：127.0.0.1 本地 Docker
  * - staging：局域网 IP（真机调试）
@@ -36,14 +40,14 @@ interface HostConfig {
 
 const HOSTS: Record<EnvMode, HostConfig> = {
   [EnvMode.DEV]: {
-    // 真机调试：使用 hdc fport 端口转发，代码用 127.0.0.1
+    // 模拟器联调：10.0.2.2 直接可达宿主机 Docker 服务
+    // 真机调试：切换为 127.0.0.1 并使用 hdc fport 端口转发
     //   hdc fport tcp:3001 tcp:3001
     //   hdc fport tcp:3002 tcp:3002
     //   hdc fport tcp:3003 tcp:3003
-    // 模拟器：10.0.2.2 直接可达宿主机
-    auth: 'http://127.0.0.1:3001',
-    device: 'http://127.0.0.1:3002',
-    ai: 'http://127.0.0.1:3003'
+    auth: 'http://10.0.2.2:3001',
+    device: 'http://10.0.2.2:3002',
+    ai: 'http://10.0.2.2:3003'
   },
   [EnvMode.STAGING]: {
     auth: 'http://192.168.1.10:3001',

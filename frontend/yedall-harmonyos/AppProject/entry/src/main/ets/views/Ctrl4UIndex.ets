@@ -181,8 +181,7 @@ struct Ctrl4UIndex {
             .width('80%')
             .backgroundColor('#0x317AF7')
             .onClick(() => {
-              // TODO: 跳转到设备列表页
-              hilog.info(0x0000, TAG, 'Navigate to device control');
+              this.pageStack.pushPathByName('DeviceListPage', undefined);
             })
         }
       }

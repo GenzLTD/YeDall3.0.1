@@ -1,0 +1,9 @@
+{
+  "name": "kasaya",
+  "version": "1.0.0",
+  "description": "Kasaya — thin shared auth & HTTP transport for YeDall HarmonyOS clients.",
+  "main": "src/main/ets/Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

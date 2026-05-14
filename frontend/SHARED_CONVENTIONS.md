@@ -129,17 +129,17 @@
 | 功能 | Flutter | 小程序 | HarmonyOS |
 |------|---------|--------|-----------|
 | 环境配置 | `lib/app_config.dart` | `utils/config.js` | `common/Config.ets` |
-| Token 存储 | `lib/core/secure_storage.dart` | `utils/storage.js` | `common/TokenStorage.ets` |
-| Token 生命周期 | `lib/core/auth_manager.dart` | `utils/auth.js` | `common/AuthManager.ets` |
-| HTTP 客户端 | `lib/core/api_client.dart` | `utils/api.js` | `common/ApiClient.ets` |
+| Token 存储 | `lib/core/secure_storage.dart` | `utils/storage.js` | `kasaya`：`TokenStorage`（HAR，见 `AppProject/kasaya/README.md`） |
+| Token 生命周期 | `lib/core/auth_manager.dart` | `utils/auth.js` | `kasaya`：`AuthManager` |
+| HTTP 客户端 | `lib/core/api_client.dart` | `utils/api.js` | `kasaya`：`ApiClient` |
 | 响应模型 | `models/api_response.dart` | `utils/models/api-response.js` | `models/ApiResponse.ets` |
 | 登录响应 DTO | `models/login_response.dart` | `utils/models/login-response.js` | `models/LoginResponse.ets` |
 | 用户模型 | `models/user.dart` | `utils/models/user-info.js` | `models/UserInfo.ets` |
 | 组织模型 | `models/org_info.dart` | `utils/models/org-info.js` | `models/OrgInfo.ets` |
 | 设备模型 | `models/device.dart` | `utils/models/device.js` | `models/DeviceInfo.ets` |
-| 认证服务 | `services/auth_service.dart` | `pages/login/login.js` | `pages/LoginPage.ets` |
-| 状态管理 | `providers/auth_provider.dart` | `utils/auth.js` (模块级) | `common/AuthManager.ets` (模块级) |
-| 路由守卫 | `router/app_router.dart` | `app.js` + `app.json` | `EntryAbility.ets` → SplashPage |
+| 认证服务 | `services/auth_service.dart` | `pages/login/login.js` | `views/LoginPage.ets` + `kasaya`：`AuthApi` |
+| 状态管理 | `providers/auth_provider.dart` | `utils/auth.js` (模块级) | `kasaya`：`AuthManager`（模块级） |
+| 路由守卫 | `router/app_router.dart` | `app.js` + `app.json` | `EntryAbility.onCreate`（`initKasaya`）→ `pages/Index.ets` |
 
 ---
 
@@ -149,3 +149,4 @@
 |------|------|--------|
 | 2026-05-10 | 初始版本，三端 Phase 1 鉴权对齐 | Flutter / 小程序 / 鸿蒙 |
 | 2026-05-10 | 三端补齐 5 个核心 DTO（ApiResponse / LoginResponse / UserInfo / OrgInfo / Device） | Flutter / 小程序 / 鸿蒙 |
+| 2026-05-12 | 鸿蒙鉴权与 HTTP 基座抽至 **`kasaya` HAR**；`EntryAbility` 注入 `initKasaya`；三端对照表路径更新 | HarmonyOS |

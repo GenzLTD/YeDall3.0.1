@@ -190,6 +190,7 @@ struct SettingsPage {
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack
     })
+    .hideTitleBar(true)
   }
 
   @Builder

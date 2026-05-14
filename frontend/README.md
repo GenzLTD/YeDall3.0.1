@@ -43,7 +43,7 @@ REST 约定见 `docs/API.md`；联调与 Postman 见 `embed-dev-kit/`。
 - 三端鉴权模型：quick login / Token 持久化 / 过期前 5min 自动刷新 / 401 → refresh → 重试
 - 三端路由结构：Splash → Login → Home（Tab 主壳），完全一致
 - 三端 HTTP 客户端：统一 Bearer 注入 + 401 拦截
-- HarmonyOS 新增 `common/` 层（Config / ApiClient / AuthManager / TokenStorage）
+- HarmonyOS **`kasaya` HAR**（`AppProject/kasaya/`）：`TokenStorage` / `AuthManager` / `ApiClient` / `AuthApi`；环境矩阵仍在 `entry/common/Config.ets`（见 [`yedall-harmonyos/AppProject/kasaya/README.md`](./yedall-harmonyos/AppProject/kasaya/README.md)）
 - Android 网络安全策略已配置
 - 小程序 `api.js` 升级为统一客户端
 

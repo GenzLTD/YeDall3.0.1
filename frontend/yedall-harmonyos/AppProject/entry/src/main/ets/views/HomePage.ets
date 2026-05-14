@@ -2,8 +2,10 @@
 // 布局：Hero(3D吉祥物) → 快捷控制 → AI助手 → 功能网格
 
 import { promptAction } from '@kit.ArkUI';
-import * as AuthManager from '../common/AuthManager';
+import hilog from '@ohos.hilog';
+import * as AuthManager from 'kasaya';
 import { DeviceListContent } from './DeviceListContent';
+import { Hero3D } from '../components/Hero3D';
 
 // ═══════════════════════════════════════════════
 // Design Tokens（对齐规范第8节色彩规范）
@@ -58,8 +60,15 @@ struct HomePage {
   // ═══════════════ 业务逻辑 ═══════════════
 
   async onLogout(): Promise<void> {
-    await AuthManager.logout();
-    this.pageStack.replacePathByName('LoginPage', undefined);
+    try {
+      await AuthManager.logout();
+    } catch (e) {
+      // 即使 logout 失败，也要强制清除本地状态并跳回登录页
+      hilog.warn(0x0000, 'HomePage', 'logout error: %{public}s', JSON.stringify(e))
+    }
+    // 清除导航栈，跳转到登录页
+    this.pageStack.clear();
+    this.pageStack.pushPathByName('LoginPage', undefined);
   }
 
   onGoToCtrl4U(): void {
@@ -129,6 +138,7 @@ struct HomePage {
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack
     })
+    .hideTitleBar(true)
   }
 
   // ═══════════════ 导航栏（规范第2节 · 56px）══════════════
@@ -286,8 +296,8 @@ struct HomePage {
   HomeDashboard() {
     Scroll() {
       Column({ space: 20 }) {  // 模块间距 20px（规范第10节）
-        // 1. Hero 区域（规范第3节）
-        this.HeroSection();
+        // 1. Hero 区域（3D 设备全景 · 360° 设备拓扑）
+        Hero3D()
 
         // 2. 快捷控制（规范第4节）
         this.QuickDeviceGrid();
@@ -305,63 +315,6 @@ struct HomePage {
     .width('100%')
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring);
-  }
-
-  // ═══════════ 3. Hero 区域（280-320px · 浅蓝渐变 · 3D吉祥物）═══════════
-
-  @Builder
-  HeroSection() {
-    Column() {
-      // 渐变背景 + 吉祥物占位
-      Column() {
-        // 吉祥物区域（3D 小鹿🦌占位，后续替换为真实3D模型）
-        Column({ space: 8 }) {
-          Text('🦌')
-            .fontSize(80)
-            .shadow({ radius: 12, color: '#30000000', offsetY: 4 });
-
-          // 粉色小鸟
-          Text('🐦')
-            .fontSize(24)
-            .position({ x: 0, y: -60 })
-            .opacity(0.8);
-
-          // 鹿的特征文字示意
-          Text('✦ 3D 吉祥物 · 小鹿 ✦')
-            .fontSize(12)
-            .fontColor('#8EC8E8')
-            .opacity(0.7);
-        }
-        .width('100%')
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
-        .padding({ top: 20 });
-
-        // 底部状态标签（规范第3节）
-        Row({ space: 6 }) {
-          Text('🔄')
-            .fontSize(14);
-          Text('环形设备实时状态')
-            .fontSize(14)
-            .fontColor(TEXT_SECONDARY);
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .padding({ bottom: 18 });
-      }
-      .width('100%')
-      .height(300)
-      .borderRadius({ topLeft: 0, topRight: 0, bottomLeft: 24, bottomRight: 24 })
-      .linearGradient({
-        direction: GradientDirection.Top,
-        colors: [[HERO_TOP, 0], [HERO_BOTTOM, 1]]
-      })
-      .onClick(() => {
-        promptAction.showToast({ message: '设备全景状态（开发中）' });
-      });
-    }
-    .width('100%');
   }
 
   // ═══════════ 4. 快捷控制区 ═══════════
@@ -532,10 +485,10 @@ struct HomePage {
         this.FeatureItem('📱', '设备控制', FEATURE_BG_DEVICE, () => { this.currentTab = 0; });
         this.FeatureItem('🛡️', 'Ctrl4U', FEATURE_BG_CTRL4U, () => this.onGoToCtrl4U());
         this.FeatureItem('👤', '成员管理', FEATURE_BG_MEMBER, () => {
-          promptAction.showToast({ message: '成员管理开发中' });
+          this.pageStack.pushPathByName('MemberPage', undefined);
         });
         this.FeatureItem('🔔', '消息中心', FEATURE_BG_MESSAGE, () => {
-          promptAction.showToast({ message: '消息中心开发中' });
+          this.pageStack.pushPathByName('MessageCenterPage', undefined);
         });
       }
       .width('100%');
@@ -642,7 +595,7 @@ struct HomePage {
             this.pageStack.pushPathByName('SettingsPage', undefined);
           });
           this.ProfileItem('❓', '帮助与反馈', () => {
-            promptAction.showToast({ message: '帮助与反馈开发中' });
+            this.pageStack.pushPathByName('HelpFeedbackPage', undefined);
           });
         }
         .width('100%')

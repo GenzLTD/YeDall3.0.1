@@ -1,25 +1,11 @@
 // LoginPage.ets — 登录页（对齐 Flutter LoginPage）
-import { http } from '@kit.NetworkKit'
 import hilog from '@ohos.hilog'
 import { promptAction } from '@kit.ArkUI'
 import { BusinessError } from '@kit.BasicServicesKit'
 import { Config } from '../common/Config'
-import * as AuthManager from '../common/AuthManager'
-import { LoginParams } from '../common/AuthManager'
+import { AuthApi, handleLogin, type LoginParams } from 'kasaya'
 
 const TAG = 'YeDall_Login'
-
-interface LoginData {
-  token: string;
-  refreshToken: string;
-  userId: string;
-  expiresIn: number;
-}
-
-interface LoginResponse {
-  data: LoginData;
-  message?: string;
-}
 
 @Builder
 export function LoginPageBuilder() {
@@ -37,28 +23,7 @@ export struct LoginPage {
     this.errorText = ''
 
     try {
-      const httpRequest = http.createHttp()
-      const resp = await httpRequest.request(
-        `${Config.AUTH_BASE_URL}/api/auth/login`,
-        {
-          method: http.RequestMethod.POST,
-          header: { 'Content-Type': 'application/json' },
-          extraData: JSON.stringify({ type: 'quick' }),
-          expectDataType: http.HttpDataType.STRING,
-          connectTimeout: Config.REQUEST_TIMEOUT,
-          readTimeout: Config.REQUEST_TIMEOUT
-        }
-      )
-      httpRequest.destroy()
-
-      if (resp.responseCode !== 200) {
-        const body = JSON.parse(resp.result as string) as LoginResponse
-        this.errorText = body.message || '登录失败'
-        return
-      }
-
-      const body = JSON.parse(resp.result as string) as LoginResponse
-      const data = body.data
+      const data = await AuthApi.quickLogin()
 
       const params: LoginParams = {
         accessToken: data.token,
@@ -66,7 +31,7 @@ export struct LoginPage {
         userId: data.userId,
         expiresInSeconds: data.expiresIn || 7200
       }
-      await AuthManager.handleLogin(params)
+      await handleLogin(params)
 
       hilog.info(0x0000, TAG, 'Quick login OK -> HomePage')
       this.pageStack.replacePathByName('HomePage', undefined)
@@ -83,6 +48,8 @@ export struct LoginPage {
         } else {
           this.errorText = `网络错误(${code}): ${err.message}`
         }
+      } else if (e instanceof Error) {
+        this.errorText = e.message
       } else {
         this.errorText = `网络异常: ${JSON.stringify(e)}`
       }
@@ -104,7 +71,7 @@ export struct LoginPage {
         userId: 'dev_user_' + Date.now(),
         expiresInSeconds: 86400 // 24小时
       }
-      await AuthManager.handleLogin(mockParams)
+      await handleLogin(mockParams)
 
       hilog.info(0x0000, TAG, 'Mock login OK -> HomePage')
       this.pageStack.replacePathByName('HomePage', undefined)
@@ -199,5 +166,6 @@ export struct LoginPage {
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack
     })
+    .hideTitleBar(true)
   }
 }

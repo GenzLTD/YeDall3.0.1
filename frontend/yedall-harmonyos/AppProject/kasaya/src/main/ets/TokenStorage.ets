@@ -1,14 +1,16 @@
 /**
- * Token 安全存储 — 对齐 Flutter `core/secure_storage.dart`
+ * Token 持久化 — 跨产品线复用。
  *
- * 使用 @ohos.data.preferences 持久化。
- * 正式环境建议结合 HUKS 加密存储。
+ * - 使用 `@kit.ArkData` preferences；键名保持稳定以便升级后仍可读本地会话。
+ * - 不包含业务模型；仅 access / refresh / userId / 过期时间。
+ * - 生产环境可再叠 HUKS 加密（由宿主安全策略决定，本模块保持薄实现）。
  */
 import { preferences } from '@kit.ArkData'
 import { BusinessError } from '@kit.BasicServicesKit'
 import hilog from '@ohos.hilog'
 
-const TAG = 'YeDall_TokenStorage'
+const TAG = 'Kasaya_TokenStorage'
+/** 与历史 entry 内实现一致，避免已安装用户丢失本地 Token */
 const STORE_NAME = 'yedall_auth_store'
 
 interface StorageKeys {
@@ -22,7 +24,7 @@ const KEYS: StorageKeys = {
   ACCESS_TOKEN: 'yedall_access_token',
   REFRESH_TOKEN: 'yedall_refresh_token',
   USER_ID: 'yedall_user_id',
-  TOKEN_EXPIRY: 'yedall_token_expiry' // Unix ms
+  TOKEN_EXPIRY: 'yedall_token_expiry'
 }
 
 export interface SaveLoginParams {
@@ -35,7 +37,9 @@ export interface SaveLoginParams {
 let store: preferences.Preferences | null = null
 
 async function getStore(): Promise<preferences.Preferences> {
-  if (store) return store
+  if (store) {
+    return store
+  }
   try {
     store = await preferences.getPreferences(getContext(), STORE_NAME)
     return store
@@ -45,8 +49,6 @@ async function getStore(): Promise<preferences.Preferences> {
     throw new Error('Failed to get preferences')
   }
 }
-
-// ---- Token 读写 ---- //
 
 export async function getAccessToken(): Promise<string | null> {
   const s = await getStore()
@@ -72,8 +74,6 @@ export async function setRefreshToken(token: string): Promise<void> {
   await s.flush()
 }
 
-// ---- userId ---- //
-
 export async function getUserId(): Promise<string | null> {
   const s = await getStore()
   const v = await s.get(KEYS.USER_ID, '')
@@ -85,8 +85,6 @@ export async function setUserId(id: string): Promise<void> {
   await s.put(KEYS.USER_ID, id)
   await s.flush()
 }
-
-// ---- token expiry (Unix ms) ---- //
 
 export async function getTokenExpiryMs(): Promise<number | null> {
   const s = await getStore()
@@ -100,16 +98,12 @@ export async function setTokenExpiryMs(ms: number): Promise<void> {
   await s.flush()
 }
 
-// ---- batch ---- //
-
 export async function saveLogin(params: SaveLoginParams): Promise<void> {
   await setAccessToken(params.accessToken)
   await setRefreshToken(params.refreshToken)
   await setUserId(params.userId)
   await setTokenExpiryMs(params.expiryMs)
 }
-
-// ---- clear ---- //
 
 export async function clearAll(): Promise<void> {
   const s = await getStore()

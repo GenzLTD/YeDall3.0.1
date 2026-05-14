@@ -10,7 +10,7 @@
 import { http } from '@kit.NetworkKit'
 import { util } from '@kit.ArkTS'
 import { Config } from '../common/Config'
-import { getAccessToken } from '../common/TokenStorage'
+import { getAccessToken } from 'kasaya'
 import { BusinessError } from '@kit.BasicServicesKit'
 
 export interface SseCallbacks {

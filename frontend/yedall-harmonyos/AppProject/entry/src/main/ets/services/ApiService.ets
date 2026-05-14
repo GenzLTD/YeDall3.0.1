@@ -1,10 +1,10 @@
 // services/ApiService.ets
 // 统一 HTTP 客户端 — JWT 自动注入 / Token 过期处理 / 错误统一处理
-// 复用现有 TokenStorage 进行 Token 管理，与已有认证体系对齐
+// Token 由 Kasaya TokenStorage 管理；与 entry 内 Kasaya 初始化一致
 
 import { http } from '@kit.NetworkKit';
 import { Config } from '../common/Config';
-import { getAccessToken } from '../common/TokenStorage';
+import { getAccessToken } from 'kasaya';
 import type { DeviceInfo, DeviceCommand, DeviceCommandResult, Conversation, ChatMessage, ApiResponse } from '../models/YeDallModels';
 
 interface RequestOptions {
@@ -34,7 +34,7 @@ export class ApiService {
       'Accept': 'application/json'
     };
 
-    // 从现有 TokenStorage 获取 Token
+    // Token 来自 Kasaya TokenStorage
     const token = await getAccessToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;

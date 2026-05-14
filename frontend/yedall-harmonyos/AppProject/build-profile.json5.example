@@ -51,6 +51,18 @@
           ]
         }
       ]
+    },
+    {
+      "name": "kasaya",
+      "srcPath": "./kasaya",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }
