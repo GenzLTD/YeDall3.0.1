@@ -32,8 +32,9 @@ export interface DeviceShadow {
 }
 
 export interface DeviceCommand {
-  command: string;                   // 指令名称（如 "turn_on"、"set_brightness"）
+  action: string;                    // 指令名称（如 "turn_on"、"set_brightness"）
   params?: Record<string, Object>;   // 指令参数
+  source?: string;                   // 指令来源（"user" = 用户显式操作）
 }
 
 export interface DeviceCommandResult {

@@ -45,15 +45,34 @@ struct DeviceDetailPage {
   async sendCommand(command: string, params?: Record<string, Object>): Promise<void> {
     this.isSendingCommand = true;
     try {
-      const result: DeviceCommandResult = await ApiService.sendDeviceCommand(this.deviceId, {
-        command: command,
-        params: params
-      });
-      if (result.success) {
-        promptAction.showToast({ message: '指令发送成功' });
-        await this.loadDeviceDetail();
+      if (this.device?.online) {
+        // 在线：直接 POST /control
+        const result: DeviceCommandResult = await ApiService.sendDeviceCommand(this.deviceId, {
+          action: command,
+          params: params,
+          source: 'user'
+        });
+        if (result.success) {
+          promptAction.showToast({ message: '指令发送成功' });
+          await this.loadDeviceDetail();
+        } else {
+          promptAction.showToast({ message: result.message || '指令执行失败' });
+        }
       } else {
-        promptAction.showToast({ message: result.message || '指令执行失败' });
+        // 离线：写入设备影子 desired（设备上线后云端自动同步）
+        const desired: Record<string, Object> = {};
+        if (command === 'turn_on' || command === 'turn_off') {
+          desired['power'] = command === 'turn_on' ? 'on' : 'off';
+        }
+        if (params) {
+          const keys: string[] = Object.keys(params);
+          for (let i = 0; i < keys.length; i++) {
+            desired[keys[i]] = params[keys[i]];
+          }
+        }
+        await ApiService.setDesiredState(this.deviceId, desired);
+        promptAction.showToast({ message: '设备离线，指令已写入期望状态' });
+        await this.loadDeviceDetail();
       }
     } catch (err) {
       promptAction.showToast({ message: (err as Error).message });
@@ -172,8 +191,12 @@ struct DeviceDetailPage {
 
         Blank()
 
-        Toggle({ type: ToggleType.Switch, isOn: this.device?.online ?? false })
+        Toggle({ type: ToggleType.Switch, isOn: this.device?.shadow?.reported?.['power'] === 'on' })
+          .enabled(!this.isSendingCommand)
           .onChange((isOn: boolean) => {
+            if (this.isSendingCommand) {
+              return;
+            }
             this.sendCommand(isOn ? 'turn_on' : 'turn_off');
           })
       }
@@ -198,11 +221,15 @@ struct DeviceDetailPage {
             max: 100,
             step: 1
           })
+            .enabled(!this.isSendingCommand)
             .trackColor('#E8E8E8')
             .selectedColor('#4A90D9')
             .onChange((value: number) => {
-              const cmdParams: Record<string, number> = { 'brightness': value };
-              this.sendCommand('set_brightness');
+              if (this.isSendingCommand) {
+                return;
+              }
+              const cmdParams: Record<string, Object> = { 'brightness': value };
+              this.sendCommand('set_brightness', cmdParams);
             })
         }
         .width('100%')

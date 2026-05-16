@@ -108,6 +108,15 @@ export class ApiService {
     );
   }
 
+  /** 写入设备期望状态（离线指令走影子 desired） */
+  static async setDesiredState(deviceId: string, desired: Record<string, Object>): Promise<void> {
+    return ApiService.request<void>(
+      http.RequestMethod.PUT,
+      `${Config.DEVICE_BASE_URL}/api/devices/${deviceId}/shadow/desired`,
+      desired
+    );
+  }
+
   /** 更新设备名称 */
   static async updateDeviceName(deviceId: string, name: string): Promise<void> {
     const body: UpdateDeviceBody = new UpdateDeviceBody(name);
