@@ -42,7 +42,9 @@ pub struct CreateOrgReq {
     #[serde(default = "default_home")]
     pub org_type: String,
 }
-fn default_home() -> String { "home".to_string() }
+fn default_home() -> String {
+    "home".to_string()
+}
 
 /// PUT /api/orgs/:orgId
 #[derive(Debug, Deserialize)]
@@ -62,7 +64,9 @@ pub struct AddMemberReq {
     #[serde(default = "default_member")]
     pub role: String,
 }
-fn default_member() -> String { "member".to_string() }
+fn default_member() -> String {
+    "member".to_string()
+}
 
 /// POST /api/orgs/removeMember
 #[derive(Debug, Deserialize)]
@@ -145,7 +149,10 @@ pub async fn create_org(
         .await?
         .ok_or_else(|| AppError::internal("创建组织后查询失败"))?;
 
-    Ok(Json(ApiResponse::success_with_message(org_info, "创建成功")))
+    Ok(Json(ApiResponse::success_with_message(
+        org_info,
+        "创建成功",
+    )))
 }
 
 /// PUT /api/orgs/:orgId — 更新组织信息
@@ -272,13 +279,20 @@ pub async fn add_org_member(
             "personal",
             Some("invite_org"),
             &format!("你已被添加到组织「{}」", org_name),
-            Some(&format!("你已被 {} 添加为组织「{}」的{}", auth.user_id, org_name, req.role)),
+            Some(&format!(
+                "你已被 {} 添加为组织「{}」的{}",
+                auth.user_id, org_name, req.role
+            )),
             Some(org_id),
             Some("org"),
-        ).await;
+        )
+        .await;
     }
 
-    Ok(Json(ApiResponse::success_with_message(member_info, "添加成功")))
+    Ok(Json(ApiResponse::success_with_message(
+        member_info,
+        "添加成功",
+    )))
 }
 
 /// POST /api/orgs/removeMember — 移除组织成员
@@ -332,7 +346,8 @@ pub async fn remove_org_member(
         Some(&format!("你已被移出组织「{}」", org_name)),
         Some(org_id),
         Some("org"),
-    ).await;
+    )
+    .await;
 
     Ok(Json(ApiResponse::success_only_message("移除成功")))
 }

@@ -9,7 +9,7 @@
 //! ## 使用示例
 //!
 //! ```rust
-//! use common::{AppError, Result, ApiResponse};
+//! use zervi_common::{AppError, Result, ApiResponse};
 //!
 //! fn my_function() -> Result<String> {
 //!     Err(AppError::NotFound("User not found".into()))
@@ -17,9 +17,9 @@
 //! ```
 
 pub mod error;
-pub mod response;
 pub mod pagination;
+pub mod response;
 
 pub use error::{AppError, Result};
+pub use pagination::{PageParams, PaginatedData, PaginatedResponse};
 pub use response::{ApiResponse, ApiResponseEmpty};
-pub use pagination::{PaginatedData, PaginatedResponse, PageParams};

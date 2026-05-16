@@ -39,102 +39,100 @@ fn looma_tools_as_mcp() -> Vec<McpTool> {
         .collect()
 }
 
-pub async fn list_tools(
-    State(_state): State<Arc<AppState>>,
-) -> Json<ListToolsResponse> {
+pub async fn list_tools(State(_state): State<Arc<AppState>>) -> Json<ListToolsResponse> {
     let mut tools = vec![
-            McpTool {
-                name: "yedall_device_list".to_string(),
-                description: "获取用户在指定组织下的所有设备列表及实时状态".to_string(),
-                input_schema: serde_json::json!({
-                    "type": "object",
-                    "properties": {
-                        "org_id": {
-                            "type": "string",
-                            "description": "组织 ID"
-                        }
+        McpTool {
+            name: "yedall_device_list".to_string(),
+            description: "获取用户在指定组织下的所有设备列表及实时状态".to_string(),
+            input_schema: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "org_id": {
+                        "type": "string",
+                        "description": "组织 ID"
+                    }
+                },
+                "required": ["org_id"]
+            }),
+            tool_type: "function".to_string(),
+        },
+        McpTool {
+            name: "yedall_device_control".to_string(),
+            description: "向指定设备下发控制指令".to_string(),
+            input_schema: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "device_id": {
+                        "type": "string",
+                        "description": "设备 ID"
                     },
-                    "required": ["org_id"]
-                }),
-                tool_type: "function".to_string(),
-            },
-            McpTool {
-                name: "yedall_device_control".to_string(),
-                description: "向指定设备下发控制指令".to_string(),
-                input_schema: serde_json::json!({
-                    "type": "object",
-                    "properties": {
-                        "device_id": {
-                            "type": "string",
-                            "description": "设备 ID"
-                        },
-                        "command": {
-                            "type": "string",
-                            "description": "控制命令，如 'power_on', 'set_brightness', 'set_color_temp'"
-                        },
-                        "params": {
-                            "type": "object",
-                            "description": "命令参数"
-                        }
+                    "command": {
+                        "type": "string",
+                        "description": "控制命令，如 'power_on', 'set_brightness', 'set_color_temp'"
                     },
-                    "required": ["device_id", "command"]
-                }),
-                tool_type: "function".to_string(),
-            },
-            McpTool {
-                name: "yedall_device_describe".to_string(),
-                description: "获取单个设备的 AI 生成描述和可用操作列表".to_string(),
-                input_schema: serde_json::json!({
-                    "type": "object",
-                    "properties": {
-                        "device_id": {
-                            "type": "string",
-                            "description": "设备 ID"
-                        }
+                    "params": {
+                        "type": "object",
+                        "description": "命令参数"
+                    }
+                },
+                "required": ["device_id", "command"]
+            }),
+            tool_type: "function".to_string(),
+        },
+        McpTool {
+            name: "yedall_device_describe".to_string(),
+            description: "获取单个设备的 AI 生成描述和可用操作列表".to_string(),
+            input_schema: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "device_id": {
+                        "type": "string",
+                        "description": "设备 ID"
+                    }
+                },
+                "required": ["device_id"]
+            }),
+            tool_type: "function".to_string(),
+        },
+        McpTool {
+            name: "yedall_scene_generate".to_string(),
+            description: "根据自然语言描述，AI 自动生成设备自动化场景方案".to_string(),
+            input_schema: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "org_id": {
+                        "type": "string",
+                        "description": "组织 ID"
                     },
-                    "required": ["device_id"]
-                }),
-                tool_type: "function".to_string(),
-            },
-            McpTool {
-                name: "yedall_scene_generate".to_string(),
-                description: "根据自然语言描述，AI 自动生成设备自动化场景方案".to_string(),
-                input_schema: serde_json::json!({
-                    "type": "object",
-                    "properties": {
-                        "org_id": {
-                            "type": "string",
-                            "description": "组织 ID"
-                        },
-                        "natural_description": {
-                            "type": "string",
-                            "description": "用自然语言描述想要的场景，如 '我回家了' 或 '睡觉了'"
-                        }
+                    "natural_description": {
+                        "type": "string",
+                        "description": "用自然语言描述想要的场景，如 '我回家了' 或 '睡觉了'"
+                    }
+                },
+                "required": ["org_id", "natural_description"]
+            }),
+            tool_type: "function".to_string(),
+        },
+        McpTool {
+            name: "yedall_device_provision".to_string(),
+            description: "通过 BluFi 协议为 ESP32 设备配网（含解密）".to_string(),
+            input_schema: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "device_id": {
+                        "type": "string",
+                        "description": "设备 ID"
                     },
-                    "required": ["org_id", "natural_description"]
-                }),
-                tool_type: "function".to_string(),
-            },
-            McpTool {
-                name: "yedall_device_provision".to_string(),
-                description: "通过 BluFi 协议为 ESP32 设备配网（含解密）".to_string(),
-                input_schema: serde_json::json!({
-                    "type": "object",
-                    "properties": {
-                        "device_id": {
-                            "type": "string",
-                            "description": "设备 ID"
-                        },
-                        "blufi_frame": {
-                            "type": "string",
-                            "description": "Base64 编码的 BluFi 加密帧"
-                        }
-                    },
-                    "required": ["device_id", "blufi_frame"]
-                }),
-                tool_type: "function".to_string(),
-            },
-        ];
+                    "blufi_frame": {
+                        "type": "string",
+                        "description": "Base64 编码的 BluFi 加密帧"
+                    }
+                },
+                "required": ["device_id", "blufi_frame"]
+            }),
+            tool_type: "function".to_string(),
+        },
+    ];
     tools.extend(looma_tools_as_mcp());
     Json(ListToolsResponse { tools })
 }
@@ -159,7 +157,8 @@ pub async fn call_tool(
 ) -> Result<Json<CallToolResponse>, AppError> {
     match req.tool.as_str() {
         "yedall_device_list" => {
-            let org_id = req.arguments
+            let org_id = req
+                .arguments
                 .get("org_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("org_id required".to_string()))?
@@ -171,7 +170,8 @@ pub async fn call_tool(
             }))
         }
         "yedall_device_describe" => {
-            let device_id = req.arguments
+            let device_id = req
+                .arguments
                 .get("device_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("device_id required".to_string()))?
@@ -182,7 +182,9 @@ pub async fn call_tool(
                 .await?
                 .ok_or_else(|| AppError::DeviceNotFound(device_id.clone()))?;
             let description =
-                crate::services::device_context::DeviceContextManager::generate_device_description(&ctx);
+                crate::services::device_context::DeviceContextManager::generate_device_description(
+                    &ctx,
+                );
             Ok(Json(CallToolResponse {
                 success: true,
                 result: serde_json::json!({
@@ -195,26 +197,28 @@ pub async fn call_tool(
         }
         "yedall_device_control" => {
             // 调用 iot-device-service 下发控制指令
-            let device_id = req.arguments
+            let device_id = req
+                .arguments
                 .get("device_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("device_id required".to_string()))?
                 .to_string();
-            let command = req.arguments
+            let command = req
+                .arguments
                 .get("command")
                 .and_then(|v| v.as_str())
                 .unwrap_or("toggle")
                 .to_string();
-            let params = req.arguments
+            let params = req
+                .arguments
                 .get("params")
                 .cloned()
                 .unwrap_or(serde_json::json!({}));
 
             // 调用 iot-device-service API
-            let iot_service_url = format!("http://{}:{}/api/devices/{}/control",
-                state.config.iot_device.host,
-                state.config.iot_device.port,
-                device_id
+            let iot_service_url = format!(
+                "http://{}:{}/api/devices/{}/control",
+                state.config.iot_device.host, state.config.iot_device.port, device_id
             );
 
             let client = Client::builder()
@@ -236,7 +240,10 @@ pub async fn call_tool(
 
             if !resp.status().is_success() {
                 let body = resp.text().await.unwrap_or_default();
-                return Err(AppError::Internal(format!("Device service error: {}", body)));
+                return Err(AppError::Internal(format!(
+                    "Device service error: {}",
+                    body
+                )));
             }
 
             let result: serde_json::Value = resp
@@ -256,15 +263,19 @@ pub async fn call_tool(
         }
         "yedall_scene_generate" => {
             // 调用 scene_planner 生成场景
-            let org_id = req.arguments
+            let org_id = req
+                .arguments
                 .get("org_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("org_id required".to_string()))?
                 .to_string();
-            let natural_description = req.arguments
+            let natural_description = req
+                .arguments
                 .get("natural_description")
                 .and_then(|v| v.as_str())
-                .ok_or_else(|| AppError::InvalidRequest("natural_description required".to_string()))?
+                .ok_or_else(|| {
+                    AppError::InvalidRequest("natural_description required".to_string())
+                })?
                 .to_string();
 
             // 获取设备上下文
@@ -314,20 +325,17 @@ pub async fn call_tool(
                 },
             ];
 
-            let (response, usage) = state.deepseek
-                .chat(messages, "", false)
-                .await?;
+            let (response, usage) = state.deepseek.chat(messages, "", false).await?;
 
             // 尝试解析 JSON
-            let scene_result = extract_json_from_response(&response)
-                .unwrap_or_else(|| {
-                    serde_json::json!({
-                        "name": "AI 生成场景",
-                        "description": natural_description,
-                        "raw_response": response,
-                        "note": "场景方案解析失败，请查看 raw_response"
-                    })
-                });
+            let scene_result = extract_json_from_response(&response).unwrap_or_else(|| {
+                serde_json::json!({
+                    "name": "AI 生成场景",
+                    "description": natural_description,
+                    "raw_response": response,
+                    "note": "场景方案解析失败，请查看 raw_response"
+                })
+            });
 
             Ok(Json(CallToolResponse {
                 success: true,
@@ -341,22 +349,23 @@ pub async fn call_tool(
         }
         "yedall_device_provision" => {
             // BluFi 解密后调用 iot-device-service 配网
-            let device_id = req.arguments
+            let device_id = req
+                .arguments
                 .get("device_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("device_id required".to_string()))?
                 .to_string();
-            let blufi_frame = req.arguments
+            let blufi_frame = req
+                .arguments
                 .get("blufi_frame")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| AppError::InvalidRequest("blufi_frame required".to_string()))?
                 .to_string();
 
             // 调用 iot-device-service API 进行 BluFi 解密配网
-            let iot_service_url = format!("http://{}:{}/api/devices/{}/provision/decode",
-                state.config.iot_device.host,
-                state.config.iot_device.port,
-                device_id
+            let iot_service_url = format!(
+                "http://{}:{}/api/devices/{}/provision/decode",
+                state.config.iot_device.host, state.config.iot_device.port, device_id
             );
 
             let client = Client::builder()
@@ -377,7 +386,10 @@ pub async fn call_tool(
 
             if !resp.status().is_success() {
                 let body = resp.text().await.unwrap_or_default();
-                return Err(AppError::Internal(format!("Device service error: {}", body)));
+                return Err(AppError::Internal(format!(
+                    "Device service error: {}",
+                    body
+                )));
             }
 
             let result: serde_json::Value = resp
@@ -402,7 +414,10 @@ pub async fn call_tool(
                 result,
             }))
         }
-        _ => Err(AppError::McpToolError(format!("Unknown tool: {}", req.tool))),
+        _ => Err(AppError::McpToolError(format!(
+            "Unknown tool: {}",
+            req.tool
+        ))),
     }
 }
 

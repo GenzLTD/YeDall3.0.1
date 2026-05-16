@@ -52,11 +52,17 @@ impl IntoResponse for DeviceError {
             }
             DeviceError::Redis(msg) => {
                 tracing::error!("Redis error: {}", msg);
-                (StatusCode::INTERNAL_SERVER_ERROR, "缓存服务错误".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "缓存服务错误".to_string(),
+                )
             }
             DeviceError::Mqtt(msg) => {
                 tracing::error!("MQTT error: {}", msg);
-                (StatusCode::INTERNAL_SERVER_ERROR, "消息服务错误".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "消息服务错误".to_string(),
+                )
             }
             DeviceError::Internal(msg) => {
                 tracing::error!("Internal error: {}", msg);
@@ -82,10 +88,18 @@ impl From<zervi_connection::error::ConnectionError> for DeviceError {
             CE::DeviceOffline(id) => DeviceError::DeviceOffline(id),
             CE::Timeout(msg) => DeviceError::Internal(format!("Timeout: {}", msg)),
             CE::MqttError(e) => DeviceError::Mqtt(format!("MQTT error: {}", e)),
-            CE::SerializationError(e) => DeviceError::Internal(format!("Serialization error: {}", e)),
-            CE::ConnectionFailed(msg) => DeviceError::Internal(format!("Connection failed: {}", msg)),
-            CE::AdapterNotInitialized(msg) => DeviceError::Internal(format!("Adapter not initialized: {}", msg)),
-            CE::InvalidMetadata(msg) => DeviceError::BadRequest(format!("Invalid metadata: {}", msg)),
+            CE::SerializationError(e) => {
+                DeviceError::Internal(format!("Serialization error: {}", e))
+            }
+            CE::ConnectionFailed(msg) => {
+                DeviceError::Internal(format!("Connection failed: {}", msg))
+            }
+            CE::AdapterNotInitialized(msg) => {
+                DeviceError::Internal(format!("Adapter not initialized: {}", msg))
+            }
+            CE::InvalidMetadata(msg) => {
+                DeviceError::BadRequest(format!("Invalid metadata: {}", msg))
+            }
             CE::Io(e) => DeviceError::Internal(format!("IO error: {}", e)),
             CE::Other(msg) => DeviceError::Internal(msg),
             _ => DeviceError::Internal(err.to_string()),

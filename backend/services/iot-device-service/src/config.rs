@@ -49,7 +49,10 @@ impl AppConfig {
             // Server
             .set_default("server.port", 3002)?
             // Database
-            .set_default("database.url", "postgres://yedall:yedall_dev_secret@localhost:5432/yedall_platform")?
+            .set_default(
+                "database.url",
+                "postgres://yedall:yedall_dev_secret@localhost:5432/yedall_platform",
+            )?
             // Redis
             .set_default("redis.url", "redis://127.0.0.1:6379")?
             .set_default("redis.device_shadow_ttl_secs", 3600)?

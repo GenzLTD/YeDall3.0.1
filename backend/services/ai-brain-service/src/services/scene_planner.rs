@@ -1,16 +1,16 @@
 // AI Brain Service — 场景规划器
 // 负责根据用户意图和设备上下文生成自动化场景
 
-use serde::{Deserialize, Serialize};
 use crate::error::AppError;
 use crate::models::ConversationMessage;
 use crate::services::deepseek::DeepSeekClient;
 use crate::services::device_context::DeviceContextManager;
+use serde::{Deserialize, Serialize};
 
 /// 场景触发条件
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SceneTrigger {
-    pub trigger_type: String,      // time / location / event / manual
+    pub trigger_type: String, // time / location / event / manual
     pub conditions: serde_json::Value,
 }
 
@@ -43,7 +43,10 @@ pub struct ScenePlanner {
 impl ScenePlanner {
     /// 创建新的场景规划器
     pub fn new(deepseek: DeepSeekClient, device_ctx: DeviceContextManager) -> Self {
-        Self { deepseek, device_ctx }
+        Self {
+            deepseek,
+            device_ctx,
+        }
     }
 
     /// 根据用户意图生成场景
@@ -54,18 +57,12 @@ impl ScenePlanner {
     ///
     /// # Returns
     /// 生成的场景方案
-    pub async fn generate_scene(
-        &self,
-        org_id: &str,
-        intent: &str,
-    ) -> Result<Scene, AppError> {
+    pub async fn generate_scene(&self, org_id: &str, intent: &str) -> Result<Scene, AppError> {
         // 1. 获取组织下所有设备上下文
         let devices = self.device_ctx.get_devices_by_org(org_id).await?;
 
         if devices.is_empty() {
-            return Err(AppError::BadRequest(
-                "组织下没有设备，请先添加设备".into(),
-            ));
+            return Err(AppError::BadRequest("组织下没有设备，请先添加设备".into()));
         }
 
         // 2. 构建提示词
@@ -95,10 +92,7 @@ impl ScenePlanner {
             timestamp: chrono::Utc::now(),
         }];
 
-        let (scene_json, _) = self
-            .deepseek
-            .chat(messages, &system_prompt, false)
-            .await?;
+        let (scene_json, _) = self.deepseek.chat(messages, &system_prompt, false).await?;
 
         // 4. 解析响应 — 尝试提取 JSON（处理可能的 markdown 代码块）
         let json_str = extract_json(&scene_json)

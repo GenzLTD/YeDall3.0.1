@@ -49,9 +49,7 @@ impl<S: Clone + Send + Sync + 'static> AppBuilder<S> {
         self.init_tracing();
 
         // 获取状态
-        let state = self
-            .state
-            .expect("State must be set before running");
+        let state = self.state.expect("State must be set before running");
 
         // 构建路由
         let mut app = Router::new();

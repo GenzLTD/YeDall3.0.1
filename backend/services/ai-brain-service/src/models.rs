@@ -62,7 +62,7 @@ pub struct Device {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConversationMessage {
-    pub role: String,      // "user" | "assistant" | "system"
+    pub role: String, // "user" | "assistant" | "system"
     pub content: String,
     pub timestamp: chrono::DateTime<chrono::Utc>,
 }
@@ -113,7 +113,7 @@ pub struct GeneratedScene {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SceneTrigger {
     #[serde(rename = "type")]
-    pub trigger_type: String,  // "time" | "device_state" | "location" | "manual"
+    pub trigger_type: String, // "time" | "device_state" | "location" | "manual"
     pub condition: serde_json::Value,
 }
 

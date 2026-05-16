@@ -101,7 +101,8 @@ impl ConnectionAdapter for BleConnectionAdapter {
         // 此处返回空流（完整实现需在 Manager 中统一订阅所有设备主题）
         Err(ConnectionError::Other(
             "receive_stream not yet implemented for BLE adapter \
-             (use ConnectionManager::subscribe_all instead)".to_string(),
+             (use ConnectionManager::subscribe_all instead)"
+                .to_string(),
         ))
     }
 

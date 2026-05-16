@@ -112,7 +112,8 @@ impl ConnectionAdapter for WiFiConnectionAdapter {
         let ping_topic = format!("{}/{}/ping", self.mqtt_topic_prefix, device_id);
         let result = tokio::time::timeout(
             timeout,
-            self.mqtt_client.publish(ping_topic, QoS::AtMostOnce, false, b"ping"),
+            self.mqtt_client
+                .publish(ping_topic, QoS::AtMostOnce, false, b"ping"),
         )
         .await;
 

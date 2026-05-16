@@ -75,7 +75,11 @@ impl SceneExecutor {
     ///
     /// # Returns
     /// 执行结果
-    pub async fn execute(&self, scene_id: String, scene: &GeneratedScene) -> Result<ExecutionResult, AppError> {
+    pub async fn execute(
+        &self,
+        scene_id: String,
+        scene: &GeneratedScene,
+    ) -> Result<ExecutionResult, AppError> {
         let start = Instant::now();
         let started_at = chrono::Utc::now();
 
@@ -187,8 +191,7 @@ impl SceneExecutor {
     async fn execute_action(&self, action: &SceneAction) -> Result<serde_json::Value, AppError> {
         let url = format!(
             "{}/api/devices/{}/control",
-            self.device_service_url,
-            action.device_id
+            self.device_service_url, action.device_id
         );
 
         let payload = serde_json::json!({
@@ -209,8 +212,7 @@ impl SceneExecutor {
             let body = resp.text().await.unwrap_or_default();
             return Err(AppError::Internal(format!(
                 "Device control failed: {} - {}",
-                status,
-                body
+                status, body
             )));
         }
 

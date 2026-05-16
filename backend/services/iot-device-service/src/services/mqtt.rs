@@ -36,8 +36,7 @@ impl MqttService {
         }
 
         let (client, eventloop) = AsyncClient::new(mqttoptions, 100);
-        let handler: Arc<RwLock<Option<Box<dyn MqttMessageHandler>>>> =
-            Arc::new(RwLock::new(None));
+        let handler: Arc<RwLock<Option<Box<dyn MqttMessageHandler>>>> = Arc::new(RwLock::new(None));
         let handler_clone = Arc::clone(&handler);
         tokio::spawn(run_event_loop(eventloop, handler_clone));
 
@@ -88,9 +87,14 @@ impl MqttService {
     }
 
     /// 发布设备控制命令
-    pub async fn publish_device_command(&self, device_id: &str, command: &serde_json::Value) -> Result<()> {
+    pub async fn publish_device_command(
+        &self,
+        device_id: &str,
+        command: &serde_json::Value,
+    ) -> Result<()> {
         let topic = format!("yedall/device/{}/cmd", device_id);
-        self.publish_json(&topic, QoS::AtLeastOnce, command, false).await
+        self.publish_json(&topic, QoS::AtLeastOnce, command, false)
+            .await
     }
 }
 

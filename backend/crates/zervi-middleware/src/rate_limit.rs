@@ -28,10 +28,7 @@ impl Default for RateLimitConfig {
 pub async fn rate_limit_layer(
     config: RateLimitConfig,
     key_prefix: &str,
-) -> Result<tower::util::Either<
-    tower_http::limit::RequestBodyLimitLayer,
-    RateLimitLayer,
->, String> {
+) -> Result<tower::util::Either<tower_http::limit::RequestBodyLimitLayer, RateLimitLayer>, String> {
     // 简化实现：返回基于内存的限流层
     // 完整实现需要使用 Redis
     Ok(tower::util::Either::Right(RateLimitLayer {
@@ -59,16 +56,16 @@ impl RateLimitLayer {
 
 // 实现一个简单的基于 IP 的限流中间件
 pub mod ip {
+    use axum::{
+        extract::Request,
+        http::StatusCode,
+        middleware::Next,
+        response::{IntoResponse, Response},
+    };
     use std::collections::HashMap;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
     use tokio::sync::RwLock;
-    use axum::{
-        extract::Request,
-        http::StatusCode,
-        response::{IntoResponse, Response},
-        middleware::Next,
-    };
 
     pub type IpRateLimiter = Arc<RwLock<HashMap<String, Vec<Instant>>>>;
 
@@ -113,7 +110,8 @@ pub mod ip {
                 StatusCode::TOO_MANY_REQUESTS,
                 [("Retry-After", window_secs.to_string())],
                 "Too many requests",
-            ).into_response();
+            )
+                .into_response();
         }
 
         // 记录新请求

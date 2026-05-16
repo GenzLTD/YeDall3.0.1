@@ -130,7 +130,7 @@ export struct Hero3D {
             .opacity(0.5)
         }
         .width('100%')
-        .height(200)
+        .height(160)
         .clip(true)
 
         // 底部状态栏
@@ -146,7 +146,7 @@ export struct Hero3D {
         .margin({ top: 12 })
       }
       .width('100%')
-      .height(280)
+      .height(220)
       .borderRadius({ topLeft: 0, topRight: 0, bottomLeft: 24, bottomRight: 24 })
       .linearGradient({
         direction: GradientDirection.Top,

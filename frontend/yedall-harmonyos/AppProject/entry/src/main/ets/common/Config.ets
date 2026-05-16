@@ -30,7 +30,7 @@ export enum AiEndpointMode {
 const CURRENT_ENV: EnvMode = EnvMode.DEV
 
 // 当前 AI 端点模式（调试时可切换为 AiEndpointMode.DEEPSEEK_DIRECT）
-const CURRENT_AI_MODE: AiEndpointMode = AiEndpointMode.BACKEND
+const CURRENT_AI_MODE: AiEndpointMode = AiEndpointMode.DEEPSEEK_DIRECT
 
 interface HostConfig {
   auth: string

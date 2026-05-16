@@ -2,14 +2,17 @@
 
 use crate::error::AppError;
 use crate::models::{
-    AppState, ChatRequest, ChatStreamEvent, ConversationMessage,
-    DescribeDeviceRequest, DeviceContext, GenerateSceneRequest,
+    AppState, ChatRequest, ChatStreamEvent, ConversationMessage, DescribeDeviceRequest,
+    DeviceContext, GenerateSceneRequest,
 };
 use crate::services::device_context::DeviceContextManager;
 use axum::{
     extract::{Path, Query, State},
     http::HeaderMap,
-    response::{sse::{Event, Sse}, IntoResponse},
+    response::{
+        sse::{Event, Sse},
+        IntoResponse,
+    },
     Json,
 };
 use futures::StreamExt;
@@ -17,7 +20,10 @@ use serde::Serialize;
 use std::sync::Arc;
 use uuid::Uuid;
 
-fn resolve_user_and_org(headers: &HeaderMap, jwt_secret: &str) -> Result<(String, String), AppError> {
+fn resolve_user_and_org(
+    headers: &HeaderMap,
+    jwt_secret: &str,
+) -> Result<(String, String), AppError> {
     let raw = headers
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
@@ -27,9 +33,7 @@ fn resolve_user_and_org(headers: &HeaderMap, jwt_secret: &str) -> Result<(String
         .ok_or_else(|| AppError::Unauthorized("请使用 Bearer Token".into()))?;
     let claims = crate::services::auth::verify_access_token(token, jwt_secret)?;
     let org_id = claims.org_id.ok_or_else(|| {
-        AppError::Unauthorized(
-            "JWT 未包含组织 ID，请先创建或加入组织并重新登录".into(),
-        )
+        AppError::Unauthorized("JWT 未包含组织 ID，请先创建或加入组织并重新登录".into())
     })?;
     Ok((claims.sub, org_id))
 }
@@ -50,12 +54,12 @@ pub async fn chat(
     Json(req): Json<ChatRequest>,
 ) -> Result<Json<ChatResponse>, AppError> {
     let (_user_id, org_id) = resolve_user_and_org(&headers, &state.config.jwt_secret)?;
-    let session_id = req.session_id.clone().unwrap_or_else(|| Uuid::new_v4().to_string());
+    let session_id = req
+        .session_id
+        .clone()
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
 
-    let device_context = state
-        .device_ctx
-        .build_ai_context(&org_id)
-        .await?;
+    let device_context = state.device_ctx.build_ai_context(&org_id).await?;
 
     // 构建消息历史
     let messages = vec![ConversationMessage {
@@ -64,10 +68,15 @@ pub async fn chat(
         timestamp: chrono::Utc::now(),
     }];
 
-    let system_prompt = crate::services::deepseek::DeepSeekClient::build_system_prompt(&device_context);
+    let system_prompt =
+        crate::services::deepseek::DeepSeekClient::build_system_prompt(&device_context);
     let (response, usage) = state
         .deepseek
-        .chat(messages, &system_prompt, req.deep_reasoning.unwrap_or(false))
+        .chat(
+            messages,
+            &system_prompt,
+            req.deep_reasoning.unwrap_or(false),
+        )
         .await?;
 
     let tokens = usage.total_tokens as u32;
@@ -101,12 +110,12 @@ pub async fn chat_stream(
     headers: HeaderMap,
     Json(req): Json<ChatRequest>,
 ) -> Result<Sse<impl futures::Stream<Item = Result<Event, std::convert::Infallible>>>, AppError> {
-    let _session_id = req.session_id.clone().unwrap_or_else(|| Uuid::new_v4().to_string());
+    let _session_id = req
+        .session_id
+        .clone()
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
     let (_user_id, org_id) = resolve_user_and_org(&headers, &state.config.jwt_secret)?;
-    let device_context = state
-        .device_ctx
-        .build_ai_context(&org_id)
-        .await?;
+    let device_context = state.device_ctx.build_ai_context(&org_id).await?;
 
     let messages = vec![ConversationMessage {
         role: "user".to_string(),
@@ -114,38 +123,39 @@ pub async fn chat_stream(
         timestamp: chrono::Utc::now(),
     }];
 
-    let system_prompt = crate::services::deepseek::DeepSeekClient::build_system_prompt(&device_context);
+    let system_prompt =
+        crate::services::deepseek::DeepSeekClient::build_system_prompt(&device_context);
     let stream = state
         .deepseek
-        .chat_stream(messages, &system_prompt, req.deep_reasoning.unwrap_or(false))
+        .chat_stream(
+            messages,
+            &system_prompt,
+            req.deep_reasoning.unwrap_or(false),
+        )
         .await?;
 
-    let event_stream = stream.map(move |chunk_result| {
-        match chunk_result {
-            Ok(text) => {
-                let data = serde_json::to_string(&SseContentFrame {
-                    ty: "content",
-                    text: text.as_str(),
-                })
-                .unwrap_or_else(|_| r#"{"type":"content","text":""}"#.to_string());
-                let event = Event::default().event("message").data(data);
-                Ok(event)
-            }
-            Err(e) => {
-                let data = serde_json::to_string(&SseErrorFrame {
-                    ty: "error",
-                    message: e.to_string(),
-                })
-                .unwrap_or_else(|_| r#"{"type":"error","message":"unknown"}"#.to_string());
-                let event = Event::default().event("error").data(data);
-                Ok(event)
-            }
+    let event_stream = stream.map(move |chunk_result| match chunk_result {
+        Ok(text) => {
+            let data = serde_json::to_string(&SseContentFrame {
+                ty: "content",
+                text: text.as_str(),
+            })
+            .unwrap_or_else(|_| r#"{"type":"content","text":""}"#.to_string());
+            let event = Event::default().event("message").data(data);
+            Ok(event)
+        }
+        Err(e) => {
+            let data = serde_json::to_string(&SseErrorFrame {
+                ty: "error",
+                message: e.to_string(),
+            })
+            .unwrap_or_else(|_| r#"{"type":"error","message":"unknown"}"#.to_string());
+            let event = Event::default().event("error").data(data);
+            Ok(event)
         }
     });
 
-    Ok(Sse::new(event_stream).keep_alive(
-        axum::response::sse::KeepAlive::default()
-    ))
+    Ok(Sse::new(event_stream).keep_alive(axum::response::sse::KeepAlive::default()))
 }
 
 // ============ GET /api/ai/device/:id/describe ============
@@ -190,12 +200,12 @@ pub async fn devices_snapshot(
     State(state): State<Arc<AppState>>,
     Query(org_id): Query<String>,
 ) -> Result<Json<DevicesSnapshotResponse>, AppError> {
-    let devices = state
-        .device_ctx
-        .get_devices_by_org(&org_id)
-        .await?;
+    let devices = state.device_ctx.get_devices_by_org(&org_id).await?;
 
-    Ok(Json(DevicesSnapshotResponse { success: true, devices }))
+    Ok(Json(DevicesSnapshotResponse {
+        success: true,
+        devices,
+    }))
 }
 
 // ============ POST /api/ai/scene/generate ============
@@ -259,7 +269,10 @@ pub async fn generate_scene(
         explanation: response,
     };
 
-    Ok(Json(GenerateSceneResponse { success: true, scene }))
+    Ok(Json(GenerateSceneResponse {
+        success: true,
+        scene,
+    }))
 }
 
 // ============ GET /api/ai/conversation/:session_id ============

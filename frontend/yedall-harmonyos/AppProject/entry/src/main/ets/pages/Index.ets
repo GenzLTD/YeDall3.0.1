@@ -2,6 +2,7 @@
 
 import hilog from '@ohos.hilog'
 import * as AuthManager from 'kasaya'
+import { handleLogin, type LoginParams } from 'kasaya'
 import { Config } from '../common/Config'
 import { LaunchGateBuilder, setLaunchGateNextPage } from '../views/LaunchGate'
 import { LoginPageBuilder } from '../views/LoginPage'
@@ -49,10 +50,26 @@ struct Index {
     })
 
     // 等待 splash 显示一瞬后，根据会话状态导航
-    setTimeout(() => {
+    setTimeout(async () => {
       if (sessionOk) {
         this.message = '会话已恢复，进入安全验证...'
         setLaunchGateNextPage('HomePage')
+      } else if (Config.isDev) {
+        // Dev 模式：自动模拟登录，跳过 LoginPage，直达 HomePage
+        this.message = '离线模式，自动进入...'
+        try {
+          const mockParams: LoginParams = {
+            accessToken: 'mock_access_token_dev_' + Date.now(),
+            refreshToken: 'mock_refresh_token_dev_' + Date.now(),
+            userId: 'dev_user_' + Date.now(),
+            expiresInSeconds: 86400
+          }
+          await handleLogin(mockParams)
+          setLaunchGateNextPage('HomePage')
+        } catch (e) {
+          hilog.warn(0x0000, TAG, 'Mock login failed, fallback: %{public}s', JSON.stringify(e))
+          setLaunchGateNextPage('LoginPage')
+        }
       } else {
         this.message = '需要登录，进入安全验证...'
         setLaunchGateNextPage('LoginPage')

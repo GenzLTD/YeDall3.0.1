@@ -18,7 +18,9 @@ pub fn looma_mcp_tool_specs() -> Vec<McpToolSpec> {
     vec![
         McpToolSpec {
             name: "looma_canonical_field_describe".into(),
-            description: "按 Wukong/Layer0 共识 schema 描述 canonical 字段的隐私分级与别名（支持别名反查）".into(),
+            description:
+                "按 Wukong/Layer0 共识 schema 描述 canonical 字段的隐私分级与别名（支持别名反查）"
+                    .into(),
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -29,7 +31,8 @@ pub fn looma_mcp_tool_specs() -> Vec<McpToolSpec> {
         },
         McpToolSpec {
             name: "looma_cross_border_evaluate".into(),
-            description: "基于隐私分级与源/目标驻留区，给出粗粒度跨境流 verdict（非法律意见）".into(),
+            description: "基于隐私分级与源/目标驻留区，给出粗粒度跨境流 verdict（非法律意见）"
+                .into(),
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -42,7 +45,8 @@ pub fn looma_mcp_tool_specs() -> Vec<McpToolSpec> {
         },
         McpToolSpec {
             name: "looma_governance_context".into(),
-            description: "返回可注入 AI system prompt 的数据治理摘要（Layer0 字段表 + 隐私分级说明）".into(),
+            description:
+                "返回可注入 AI system prompt 的数据治理摘要（Layer0 字段表 + 隐私分级说明）".into(),
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -93,8 +97,10 @@ pub fn call_looma_tool(
             let meta = registry
                 .resolve(field)
                 .ok_or_else(|| format!("unknown field: {field}"))?;
-            let source = DataRegion::parse(src).ok_or_else(|| format!("unknown source_region: {src}"))?;
-            let dest = DataRegion::parse(dst).ok_or_else(|| format!("unknown dest_region: {dst}"))?;
+            let source =
+                DataRegion::parse(src).ok_or_else(|| format!("unknown source_region: {src}"))?;
+            let dest =
+                DataRegion::parse(dst).ok_or_else(|| format!("unknown dest_region: {dst}"))?;
             let verdict = evaluate_cross_border(meta.privacy_tier, source, dest);
             Ok(json!({
                 "field": meta.canonical_name,

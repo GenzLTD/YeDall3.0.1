@@ -21,12 +21,12 @@
 //! 无需修改任何业务逻辑代码。
 
 pub mod adapter;
-pub mod manager;
 pub mod error;
+pub mod manager;
 pub mod types;
 
 // 便捷重导出
 pub use adapter::ConnectionAdapter;
-pub use manager::ConnectionManager;
 pub use error::ConnectionError;
-pub use types::{ConnectionType, DeviceCommand, DeviceResponse, DeviceMessage};
+pub use manager::ConnectionManager;
+pub use types::{ConnectionType, DeviceCommand, DeviceMessage, DeviceResponse};

@@ -9,7 +9,7 @@
 // ============================================================
 
 use aes::Aes128;
-use cipher::{KeyInit, generic_array::GenericArray};
+use cipher::{generic_array::GenericArray, KeyInit};
 
 #[derive(Debug, Clone)]
 pub struct BluFiCrypto {
@@ -22,10 +22,7 @@ pub struct BluFiCrypto {
 impl BluFiCrypto {
     /// 使用指定密钥和 IV 构造 BluFiCrypto
     pub fn new(key: &[u8; 16], iv: &[u8; 16]) -> Self {
-        Self {
-            key: *key,
-            iv: *iv,
-        }
+        Self { key: *key, iv: *iv }
     }
 
     /// 使用 ESP32 默认密钥（配网场景）
@@ -34,8 +31,8 @@ impl BluFiCrypto {
         // 这是开发/测试用的示例密钥
         // 生产部署时必须替换为设备配对时协商的密钥
         let default_key = [
-            0x00u8, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-            0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
+            0x00u8, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d,
+            0x0e, 0x0f,
         ];
         let default_iv = [0x00u8; 16];
         Self::new(&default_key, &default_iv)
@@ -329,7 +326,10 @@ fn unpad_pkcs7(data: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     // 验证所有填充字节
-    if !data[data.len() - padding..].iter().all(|&b| b == padding as u8) {
+    if !data[data.len() - padding..]
+        .iter()
+        .all(|&b| b == padding as u8)
+    {
         return None;
     }
     Some(data[..data.len() - padding].to_vec())
@@ -356,16 +356,17 @@ mod tests {
     fn test_blufi_frame_parse() {
         // 构造测试帧（未加密）
         let frame = vec![
-            0x00,       // Frame Control: 未加密
+            0x00, // Frame Control: 未加密
             0x04, 0x00, // Total Length: 4
-            0x06,       // Type: Device Info
+            0x06, // Type: Device Info
             0x01, 0x02, 0x03, 0x04, // Payload: 4 bytes
             0x00, 0x00, // Checksum: placeholder
         ];
         let checksum = BluFiCrypto::compute_checksum(&frame[1..frame.len() - 2]);
         let mut frame_with_checksum = frame;
-        frame_with_checksum[6] = checksum as u8;
-        frame_with_checksum[7] = (checksum >> 8) as u8;
+        let checksum_pos = frame_with_checksum.len() - 2;
+        frame_with_checksum[checksum_pos] = checksum as u8;
+        frame_with_checksum[checksum_pos + 1] = (checksum >> 8) as u8;
 
         let parsed = BluFiCrypto::parse_frame(&frame_with_checksum).unwrap();
         assert_eq!(parsed.frame_type, 0x06);

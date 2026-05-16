@@ -1,7 +1,7 @@
 //! Zervi MCP - 协议定义
 
-use serde::{Deserialize, Serialize};
 use super::tools::Tool;
+use serde::{Deserialize, Serialize};
 
 /// MCP 协议版本
 pub const MCP_VERSION: &str = "2024-11-05";
@@ -18,14 +18,10 @@ pub enum McpRequest {
     },
     /// 调用工具
     #[serde(rename = "tools/call")]
-    CallTool {
-        params: CallToolParams,
-    },
+    CallTool { params: CallToolParams },
     /// 初始化
     #[serde(rename = "initialize")]
-    Initialize {
-        params: InitializeParams,
-    },
+    Initialize { params: InitializeParams },
     /// 发送通知
     #[serde(rename = "notifications/initialized")]
     NotificationsInitialized,
@@ -37,19 +33,13 @@ pub enum McpRequest {
 pub enum McpResponse {
     /// 工具列表响应
     #[serde(rename = "tools/list")]
-    ListToolsResult {
-        result: ListToolsResult,
-    },
+    ListToolsResult { result: ListToolsResult },
     /// 工具调用响应
     #[serde(rename = "tools/call")]
-    CallToolResult {
-        result: CallToolResult,
-    },
+    CallToolResult { result: CallToolResult },
     /// 初始化响应
     #[serde(rename = "initialize")]
-    InitializeResult {
-        result: InitializeResult,
-    },
+    InitializeResult { result: InitializeResult },
 }
 
 /// ============ 工具列表 ============

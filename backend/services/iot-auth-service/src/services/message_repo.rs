@@ -76,25 +76,50 @@ pub async fn find_messages(
             .await?
     };
 
-    let list = rows.iter().map(|r| MessageInfo {
-        id: r.get::<Uuid, _>("id").to_string(),
-        msg_type: r.get("type"),
-        sub_type: r.try_get::<Option<String>, _>("sub_type").unwrap_or_default().unwrap_or_default(),
-        title: r.get("title"),
-        content: r.try_get::<Option<String>, _>("content").unwrap_or_default().unwrap_or_default(),
-        is_read: r.get("is_read"),
-        handled: r.get("handled"),
-        handle_result: r.try_get::<Option<String>, _>("handle_result").unwrap_or_default().unwrap_or_default(),
-        ref_id: r.try_get::<Option<Uuid>, _>("ref_id").unwrap_or_default().map(|u| u.to_string()).unwrap_or_default(),
-        ref_type: r.try_get::<Option<String>, _>("ref_type").unwrap_or_default().unwrap_or_default(),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
-    }).collect();
+    let list = rows
+        .iter()
+        .map(|r| MessageInfo {
+            id: r.get::<Uuid, _>("id").to_string(),
+            msg_type: r.get("type"),
+            sub_type: r
+                .try_get::<Option<String>, _>("sub_type")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            title: r.get("title"),
+            content: r
+                .try_get::<Option<String>, _>("content")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            is_read: r.get("is_read"),
+            handled: r.get("handled"),
+            handle_result: r
+                .try_get::<Option<String>, _>("handle_result")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            ref_id: r
+                .try_get::<Option<Uuid>, _>("ref_id")
+                .unwrap_or_default()
+                .map(|u| u.to_string())
+                .unwrap_or_default(),
+            ref_type: r
+                .try_get::<Option<String>, _>("ref_type")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            created_at: r
+                .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+                .to_rfc3339(),
+        })
+        .collect();
 
     Ok((list, total))
 }
 
 /// 查询消息详情
-pub async fn find_message_by_id(pool: &PgPool, message_id: Uuid, user_id: Uuid) -> Result<Option<MessageDetailInfo>> {
+pub async fn find_message_by_id(
+    pool: &PgPool,
+    message_id: Uuid,
+    user_id: Uuid,
+) -> Result<Option<MessageDetailInfo>> {
     let row = sqlx::query(
         "SELECT id, type, sub_type, title, content, is_read, handled, handle_result,
                 handle_reason, handled_at, handled_by, ref_id, ref_type, created_at
@@ -109,24 +134,47 @@ pub async fn find_message_by_id(pool: &PgPool, message_id: Uuid, user_id: Uuid) 
     Ok(row.map(|r| MessageDetailInfo {
         id: r.get::<Uuid, _>("id").to_string(),
         msg_type: r.get("type"),
-        sub_type: r.try_get::<Option<String>, _>("sub_type").unwrap_or_default().unwrap_or_default(),
+        sub_type: r
+            .try_get::<Option<String>, _>("sub_type")
+            .unwrap_or_default()
+            .unwrap_or_default(),
         title: r.get("title"),
-        content: r.try_get::<Option<String>, _>("content").unwrap_or_default().unwrap_or_default(),
+        content: r
+            .try_get::<Option<String>, _>("content")
+            .unwrap_or_default()
+            .unwrap_or_default(),
         is_read: r.get("is_read"),
         handled: r.get("handled"),
-        handle_result: r.try_get::<Option<String>, _>("handle_result").unwrap_or_default().unwrap_or_default(),
-        handle_reason: r.try_get::<Option<String>, _>("handle_reason").unwrap_or_default().unwrap_or_default(),
-        handled_at: r.try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("handled_at")
+        handle_result: r
+            .try_get::<Option<String>, _>("handle_result")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        handle_reason: r
+            .try_get::<Option<String>, _>("handle_reason")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        handled_at: r
+            .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("handled_at")
             .unwrap_or_default()
             .map(|t| t.to_rfc3339())
             .unwrap_or_default(),
-        handled_by: r.try_get::<Option<Uuid>, _>("handled_by")
+        handled_by: r
+            .try_get::<Option<Uuid>, _>("handled_by")
             .unwrap_or_default()
             .map(|u| u.to_string())
             .unwrap_or_default(),
-        ref_id: r.try_get::<Option<Uuid>, _>("ref_id").unwrap_or_default().map(|u| u.to_string()).unwrap_or_default(),
-        ref_type: r.try_get::<Option<String>, _>("ref_type").unwrap_or_default().unwrap_or_default(),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
+        ref_id: r
+            .try_get::<Option<Uuid>, _>("ref_id")
+            .unwrap_or_default()
+            .map(|u| u.to_string())
+            .unwrap_or_default(),
+        ref_type: r
+            .try_get::<Option<String>, _>("ref_type")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        created_at: r
+            .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+            .to_rfc3339(),
     }))
 }
 
@@ -147,12 +195,11 @@ pub async fn mark_as_read(pool: &PgPool, message_id: Uuid, user_id: Uuid) -> Res
 
 /// 标记所有消息为已读
 pub async fn mark_all_as_read(pool: &PgPool, user_id: Uuid) -> Result<u64> {
-    let result = sqlx::query(
-        "UPDATE messages SET is_read = TRUE WHERE user_id = $1 AND is_read = FALSE",
-    )
-    .bind(user_id)
-    .execute(pool)
-    .await?;
+    let result =
+        sqlx::query("UPDATE messages SET is_read = TRUE WHERE user_id = $1 AND is_read = FALSE")
+            .bind(user_id)
+            .execute(pool)
+            .await?;
 
     Ok(result.rows_affected())
 }
@@ -186,13 +233,11 @@ pub async fn get_unread_count(pool: &PgPool, user_id: Uuid) -> Result<UnreadCoun
 
 /// 删除消息
 pub async fn delete_message(pool: &PgPool, message_id: Uuid, user_id: Uuid) -> Result<bool> {
-    let result = sqlx::query(
-        "DELETE FROM messages WHERE id = $1 AND user_id = $2",
-    )
-    .bind(message_id)
-    .bind(user_id)
-    .execute(pool)
-    .await?;
+    let result = sqlx::query("DELETE FROM messages WHERE id = $1 AND user_id = $2")
+        .bind(message_id)
+        .bind(user_id)
+        .execute(pool)
+        .await?;
 
     Ok(result.rows_affected() > 0)
 }
@@ -237,12 +282,10 @@ pub async fn handle_apply(
     // 如果是同意操作，需要执行实际的业务逻辑（如加入组织）
     if action == "approve" {
         // 查询消息的关联资源
-        let row = sqlx::query(
-            "SELECT ref_id, ref_type, sub_type FROM messages WHERE id = $1",
-        )
-        .bind(message_id)
-        .fetch_optional(pool)
-        .await?;
+        let row = sqlx::query("SELECT ref_id, ref_type, sub_type FROM messages WHERE id = $1")
+            .bind(message_id)
+            .fetch_optional(pool)
+            .await?;
 
         if let Some(r) = row {
             let ref_type: Option<String> = r.try_get("ref_type").unwrap_or_default();

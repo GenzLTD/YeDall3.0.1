@@ -4,7 +4,7 @@
 //! - Swagger UI：http://localhost:3001/api-docs
 //! - OpenAPI JSON：http://localhost:3001/api-docs/openapi.json
 
-use axum::{Json, Router, response::Html, routing::get};
+use axum::{response::Html, routing::get, Json, Router};
 use serde_json::{json, Value};
 
 /// 返回包含 Swagger UI 和 OpenAPI JSON 端点的 Router（无状态，需在 with_state 后合并）

@@ -1,11 +1,11 @@
 //! Zervi MCP - MCP 服务器实现
 
-use std::collections::HashMap;
-use std::sync::Arc;
-use tokio::sync::RwLock;
 use crate::error::{McpError, Result};
 use crate::protocol::*;
 use crate::tools::{Tool, ToolCallResult};
+use std::collections::HashMap;
+use std::sync::Arc;
+use tokio::sync::RwLock;
 
 /// MCP 服务器
 pub struct McpServer {
@@ -92,7 +92,11 @@ impl McpServer {
     }
 
     /// 调用工具
-    pub async fn call_tool(&self, name: &str, arguments: serde_json::Value) -> Result<ToolCallResult> {
+    pub async fn call_tool(
+        &self,
+        name: &str,
+        arguments: serde_json::Value,
+    ) -> Result<ToolCallResult> {
         let start = std::time::Instant::now();
 
         // 检查工具是否存在
@@ -117,7 +121,10 @@ impl McpServer {
                 }
             }
         } else {
-            Err(McpError::ToolExecution(format!("No handler registered for tool: {}", name)))
+            Err(McpError::ToolExecution(format!(
+                "No handler registered for tool: {}",
+                name
+            )))
         }
     }
 
@@ -146,22 +153,33 @@ impl McpServer {
                 let result = InitializeResult::yedall();
                 Ok(serde_json::to_value(result).unwrap())
             }
-            McpRequest::NotificationsInitialized => {
-                Ok(serde_json::Value::Null)
-            }
+            McpRequest::NotificationsInitialized => Ok(serde_json::Value::Null),
         }
     }
 
     /// 获取 YeDall 预定义工具集
     pub fn yedall_tools() -> Vec<Tool> {
         vec![
-            Tool::new("yedall_device_list", "获取设备列表")
-                .with_param("org_id", "string", "组织 ID", true),
-            Tool::new("yedall_device_describe", "获取设备描述")
-                .with_param("device_id", "string", "设备 ID", true),
+            Tool::new("yedall_device_list", "获取设备列表").with_param(
+                "org_id",
+                "string",
+                "组织 ID",
+                true,
+            ),
+            Tool::new("yedall_device_describe", "获取设备描述").with_param(
+                "device_id",
+                "string",
+                "设备 ID",
+                true,
+            ),
             Tool::new("yedall_device_control", "控制设备")
                 .with_param("device_id", "string", "设备 ID", true)
-                .with_param("action", "string", "控制动作（如 power_on, power_off）", true)
+                .with_param(
+                    "action",
+                    "string",
+                    "控制动作（如 power_on, power_off）",
+                    true,
+                )
                 .with_param("params", "object", "额外参数", false),
             Tool::new("yedall_scene_generate", "生成场景方案")
                 .with_param("org_id", "string", "组织 ID", true)

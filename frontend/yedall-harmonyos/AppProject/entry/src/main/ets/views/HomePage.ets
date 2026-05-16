@@ -299,11 +299,11 @@ struct HomePage {
         // 1. Hero 区域（3D 设备全景 · 360° 设备拓扑）
         Hero3D()
 
-        // 2. 快捷控制（规范第4节）
-        this.QuickDeviceGrid();
-
-        // 3. AI 智能助手（规范第5节）
+        // 2. AI 智能助手 — 提至首位，确保不滚动可见
         this.AiPreviewCard();
+
+        // 3. 快捷控制（规范第4节）
+        this.QuickDeviceGrid();
 
         // 4. 功能快捷入口（规范第6节）
         this.FeatureGrid();

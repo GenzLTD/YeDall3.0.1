@@ -6,7 +6,7 @@
 //!
 //! ## MQTT 主题约定
 //!
-//! ```
+//! ```text
 //! starflash/{device_id}/command    ← 后端下发命令（PUB）
 //! starflash/{device_id}/state      → 设备上报状态（SUB）
 //! starflash/{device_id}/ping       ← 后端 Ping 检测
@@ -111,9 +111,7 @@ impl ConnectionAdapter for StarFlashConnectionAdapter {
     ) -> Result<Pin<Box<dyn Stream<Item = DeviceMessage> + Send>>, ConnectionError> {
         let topic = self.state_topic(device_id);
 
-        self.mqtt_client
-            .subscribe(&topic, QoS::AtLeastOnce)
-            .await?;
+        self.mqtt_client.subscribe(&topic, QoS::AtLeastOnce).await?;
 
         let (_tx, rx) = mpsc::channel::<DeviceMessage>(100);
         tracing::info!("Subscribed to StarFlash state topic: {}", topic);
@@ -125,7 +123,8 @@ impl ConnectionAdapter for StarFlashConnectionAdapter {
         let ping_topic = format!("{}/{}/ping", self.mqtt_topic_prefix, device_id);
         let result = tokio::time::timeout(
             timeout,
-            self.mqtt_client.publish(&ping_topic, QoS::AtMostOnce, false, b"ping"),
+            self.mqtt_client
+                .publish(&ping_topic, QoS::AtMostOnce, false, b"ping"),
         )
         .await;
 

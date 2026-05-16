@@ -9,7 +9,7 @@
 //!
 //! # Example
 //!
-//! ```rust,no_run
+//! ```rust,ignore
 //! use zervi_mcp::{McpServer, Tool, ToolInput};
 //!
 //! #[tokio::main]

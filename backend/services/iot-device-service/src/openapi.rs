@@ -6,7 +6,7 @@
 //!
 //! 采用手写 openapi.json + CDN Swagger UI 方案，避免 utoipa 5.x 宏生成的不确定性。
 
-use axum::{Json, Router, response::Html, routing::get};
+use axum::{response::Html, routing::get, Json, Router};
 use serde_json::{json, Value};
 
 /// 返回包含 Swagger UI 和 OpenAPI JSON 端点的 Router

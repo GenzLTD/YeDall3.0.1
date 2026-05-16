@@ -10,12 +10,7 @@ use serde::Deserialize;
 
 use zervi_common::{ApiResponse, AppError};
 
-use crate::{
-    middleware::AuthUser,
-    models::UserInfo,
-    services::user_repo,
-    AppState,
-};
+use crate::{middleware::AuthUser, models::UserInfo, services::user_repo, AppState};
 
 /// PUT /api/user/update — 更新用户信息
 #[derive(Debug, Deserialize)]
@@ -81,8 +76,7 @@ pub async fn update_avatar(
         .map_err(|_| AppError::bad_request("Token 中的用户 ID 无效"))?;
 
     let pg = &state.pg;
-    user_repo::update_user(pg, user_id, None, Some(&req.avatar), None)
-        .await?;
+    user_repo::update_user(pg, user_id, None, Some(&req.avatar), None).await?;
 
     Ok(Json(ApiResponse::success(serde_json::json!({
         "avatar": req.avatar

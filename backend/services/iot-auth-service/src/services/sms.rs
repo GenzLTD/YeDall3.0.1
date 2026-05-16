@@ -34,8 +34,8 @@ pub async fn verify_code(
             let _: () = redis.del(&key).await?;
             Ok(true)
         }
-        Some(_) => Ok(false),   // 验证码不匹配
-        None => Ok(false),      // 验证码已过期或不存在
+        Some(_) => Ok(false), // 验证码不匹配
+        None => Ok(false),    // 验证码已过期或不存在
     }
 }
 

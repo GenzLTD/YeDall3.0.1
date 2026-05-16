@@ -1,8 +1,8 @@
 // AI Brain Service — 统一错误类型
 
 use axum::{
-    response::{IntoResponse, Response},
     http::StatusCode,
+    response::{IntoResponse, Response},
     Json,
 };
 use serde::Serialize;

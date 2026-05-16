@@ -70,15 +70,33 @@ impl ServiceConfig {
     }
 }
 
-fn default_port() -> u16 { 3000 }
+fn default_port() -> u16 {
+    3000
+}
 fn default_database_url() -> String {
     "postgres://iot:iot_dev_secret@localhost:5432/iot_platform".to_string()
 }
-fn default_redis_url() -> String { "redis://localhost:6379".to_string() }
-fn default_jwt_secret() -> String { "iot-dev-jwt-secret-change-in-prod".to_string() }
-fn default_jwt_expiration() -> i64 { 7200 }
-fn default_jwt_refresh_expiration() -> i64 { 604800 }
-fn default_log_level() -> String { "debug".to_string() }
-fn default_sms_mock() -> bool { true }
-fn default_sms_mock_code() -> String { "123456".to_string() }
-fn default_sms_code_ttl() -> u64 { 300 }
+fn default_redis_url() -> String {
+    "redis://localhost:6379".to_string()
+}
+fn default_jwt_secret() -> String {
+    "iot-dev-jwt-secret-change-in-prod".to_string()
+}
+fn default_jwt_expiration() -> i64 {
+    7200
+}
+fn default_jwt_refresh_expiration() -> i64 {
+    604800
+}
+fn default_log_level() -> String {
+    "debug".to_string()
+}
+fn default_sms_mock() -> bool {
+    true
+}
+fn default_sms_mock_code() -> String {
+    "123456".to_string()
+}
+fn default_sms_code_ttl() -> u64 {
+    300
+}

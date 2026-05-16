@@ -10,18 +10,18 @@
 // ============================================================
 
 mod config;
-mod handlers;
-mod services;
-mod models;
 mod error;
+mod handlers;
+mod models;
+mod services;
 
-use std::sync::Arc;
 use axum::{
-    Router,
     middleware::from_fn,
     routing::{get, post},
+    Router,
 };
-use tower_http::{cors::CorsLayer, trace::TraceLayer, compression::CompressionLayer};
+use std::sync::Arc;
+use tower_http::{compression::CompressionLayer, cors::CorsLayer, trace::TraceLayer};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use zervi_looma::attach_looma_context;
 
@@ -60,12 +60,10 @@ async fn main() -> anyhow::Result<()> {
     );
 
     // ---- 初始化场景执行器 ----
-    let scene_executor = Arc::new(
-        services::scene_executor::SceneExecutor::new(
-            &config.iot_device.host,
-            config.iot_device.port,
-        )
-    );
+    let scene_executor = Arc::new(services::scene_executor::SceneExecutor::new(
+        &config.iot_device.host,
+        config.iot_device.port,
+    ));
 
     // ---- 构建 App State ----
     let state = Arc::new(models::AppState {
@@ -83,19 +81,37 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/ai/chat", post(handlers::ai::chat))
         .route("/api/ai/chat/stream", post(handlers::ai::chat_stream))
         // 设备 AI 能力
-        .route("/api/ai/device/:id/describe", get(handlers::ai::describe_device))
-        .route("/api/ai/devices/snapshot", get(handlers::ai::devices_snapshot))
+        .route(
+            "/api/ai/device/:id/describe",
+            get(handlers::ai::describe_device),
+        )
+        .route(
+            "/api/ai/devices/snapshot",
+            get(handlers::ai::devices_snapshot),
+        )
         // 场景生成
         .route("/api/ai/scene/generate", post(handlers::ai::generate_scene))
         // 场景执行
-        .route("/api/ai/scene/execute", post(handlers::scene::execute_scene))
-        .route("/api/ai/scene/execution/:scene_id", get(handlers::scene::get_execution_status))
-        .route("/api/ai/scene/executions", get(handlers::scene::get_recent_executions))
+        .route(
+            "/api/ai/scene/execute",
+            post(handlers::scene::execute_scene),
+        )
+        .route(
+            "/api/ai/scene/execution/:scene_id",
+            get(handlers::scene::get_execution_status),
+        )
+        .route(
+            "/api/ai/scene/executions",
+            get(handlers::scene::get_recent_executions),
+        )
         // MCP 协议接口（DeepSeek-TUI 等工具接入）
         .route("/api/mcp/tools/list", get(handlers::mcp::list_tools))
         .route("/api/mcp/call", post(handlers::mcp::call_tool))
         // 会话管理
-        .route("/api/ai/conversation/:session_id", get(handlers::ai::get_conversation))
+        .route(
+            "/api/ai/conversation/:session_id",
+            get(handlers::ai::get_conversation),
+        )
         // 全局中间件
         .layer(from_fn(attach_looma_context))
         .layer(CompressionLayer::new())

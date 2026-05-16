@@ -19,7 +19,7 @@
 //!     );
 //!
 //!     let messages = vec![
-//!         zervi_ai_client::ChatMessage {
+//!         zervi_ai_client::types::ChatMessage {
 //!             role: "user".into(),
 //!             content: "Hello!".into(),
 //!         },
@@ -59,7 +59,11 @@ impl DeepSeekClient {
     /// * `api_key` - DeepSeek API 密钥
     /// * `base_url` - API 基础 URL（默认 https://api.deepseek.com）
     /// * `model` - 模型名称（如 deepseek-chat）
-    pub fn new(api_key: impl Into<String>, base_url: impl Into<String>, model: impl Into<String>) -> Self {
+    pub fn new(
+        api_key: impl Into<String>,
+        base_url: impl Into<String>,
+        model: impl Into<String>,
+    ) -> Self {
         Self {
             client: Client::builder()
                 .timeout(Duration::from_secs(120))

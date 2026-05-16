@@ -7,9 +7,12 @@ use uuid::Uuid;
 
 /// 辅助：创建测试用的 PgPool（需设置 DATABASE_URL 环境变量）
 async fn test_pool() -> PgPool {
-    let db_url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "postgres://iot:iot_dev_secret@localhost:5432/iot_platform".to_string());
-    PgPool::connect(&db_url).await.expect("Failed to connect to test DB")
+    let db_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
+        "postgres://iot:iot_dev_secret@localhost:5432/iot_platform".to_string()
+    });
+    PgPool::connect(&db_url)
+        .await
+        .expect("Failed to connect to test DB")
 }
 
 /// 辅助：创建测试用户，返回 user_id
@@ -30,14 +33,13 @@ async fn create_test_user(pool: &PgPool, phone: &str) -> Uuid {
 
 /// 辅助：创建测试组织，返回 org_id
 async fn create_test_org(pool: &PgPool, owner_id: Uuid) -> Uuid {
-    let row = sqlx::query(
-        "INSERT INTO organizations (name, owner_id) VALUES ($1, $2) RETURNING id",
-    )
-    .bind("测试组织-消息集成测试")
-    .bind(owner_id)
-    .fetch_one(pool)
-    .await
-    .expect("Failed to create test org");
+    let row =
+        sqlx::query("INSERT INTO organizations (name, owner_id) VALUES ($1, $2) RETURNING id")
+            .bind("测试组织-消息集成测试")
+            .bind(owner_id)
+            .fetch_one(pool)
+            .await
+            .expect("Failed to create test org");
     let org_id: Uuid = row.get("id");
 
     // 把 owner 加入 org_members
@@ -90,13 +92,11 @@ async fn test_mark_as_read() {
     let msg_id = create_test_message(&pool, user_id, "system", None, None, None).await;
 
     // 初始状态：未读
-    let is_read: bool = sqlx::query_scalar(
-        "SELECT is_read FROM messages WHERE id = $1",
-    )
-    .bind(msg_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let is_read: bool = sqlx::query_scalar("SELECT is_read FROM messages WHERE id = $1")
+        .bind(msg_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert!(!is_read, "消息初始应为未读");
 
     // 标记已读
@@ -106,13 +106,11 @@ async fn test_mark_as_read() {
     assert!(updated, "mark_as_read 应返回 true");
 
     // 验证已读
-    let is_read: bool = sqlx::query_scalar(
-        "SELECT is_read FROM messages WHERE id = $1",
-    )
-    .bind(msg_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let is_read: bool = sqlx::query_scalar("SELECT is_read FROM messages WHERE id = $1")
+        .bind(msg_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert!(is_read, "消息应变为已读");
 
     // 重复标记应返回 false
@@ -139,13 +137,12 @@ async fn test_mark_all_as_read() {
     assert!(count >= 3, "至少标记了 3 条消息为已读");
 
     // 验证全部已读
-    let unread: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM messages WHERE user_id = $1 AND is_read = FALSE",
-    )
-    .bind(user_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let unread: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM messages WHERE user_id = $1 AND is_read = FALSE")
+            .bind(user_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(unread, 0, "不应有未读消息");
 }
 
@@ -184,13 +181,11 @@ async fn test_delete_message() {
     assert!(deleted, "删除应返回 true");
 
     // 确认已删除
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM messages WHERE id = $1)",
-    )
-    .bind(msg_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM messages WHERE id = $1)")
+        .bind(msg_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert!(!exists, "消息应已不存在");
 }
 
@@ -214,7 +209,8 @@ async fn test_handle_apply_approve_joins_org() {
         Some("join_org"),
         Some(org_id),
         Some("org"),
-    ).await;
+    )
+    .await;
 
     // 批准申请
     let handled = iot_auth_service::services::message_repo::handle_apply(
@@ -229,15 +225,18 @@ async fn test_handle_apply_approve_joins_org() {
     assert!(handled, "handle_apply 应返回 true");
 
     // 验证消息状态已更新
-    let (handled_flag, handle_result): (bool, Option<String>) = sqlx::query_as(
-        "SELECT handled, handle_result FROM messages WHERE id = $1",
-    )
-    .bind(msg_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let (handled_flag, handle_result): (bool, Option<String>) =
+        sqlx::query_as("SELECT handled, handle_result FROM messages WHERE id = $1")
+            .bind(msg_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert!(handled_flag, "消息应标记为已处理");
-    assert_eq!(handle_result.as_deref(), Some("approve"), "处理结果应为 approve");
+    assert_eq!(
+        handle_result.as_deref(),
+        Some("approve"),
+        "处理结果应为 approve"
+    );
 
     // 验证用户已加入组织
     let is_member: bool = sqlx::query_scalar(
@@ -267,7 +266,8 @@ async fn test_handle_apply_reject_no_join() {
         Some("join_org"),
         Some(org_id),
         Some("org"),
-    ).await;
+    )
+    .await;
 
     // 拒绝申请
     let handled = iot_auth_service::services::message_repo::handle_apply(
@@ -282,13 +282,12 @@ async fn test_handle_apply_reject_no_join() {
     assert!(handled, "handle_apply reject 应返回 true");
 
     // 验证消息状态
-    let handle_result: Option<String> = sqlx::query_scalar(
-        "SELECT handle_result FROM messages WHERE id = $1",
-    )
-    .bind(msg_id)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let handle_result: Option<String> =
+        sqlx::query_scalar("SELECT handle_result FROM messages WHERE id = $1")
+            .bind(msg_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(handle_result.as_deref(), Some("reject"));
 
     // 验证用户未加入组织
@@ -332,11 +331,7 @@ async fn test_handle_apply_non_apply_type_message() {
     let msg_id = create_test_message(&pool, user_id, "system", None, None, None).await;
 
     let handled = iot_auth_service::services::message_repo::handle_apply(
-        &pool,
-        msg_id,
-        user_id,
-        "approve",
-        None,
+        &pool, msg_id, user_id, "approve", None,
     )
     .await
     .unwrap();
@@ -355,11 +350,18 @@ async fn test_find_messages_with_type_filter() {
 
     // 过滤 system 类型
     let (list, total) = iot_auth_service::services::message_repo::find_messages(
-        &pool, user_id, Some("system"), 1, 10,
+        &pool,
+        user_id,
+        Some("system"),
+        1,
+        10,
     )
     .await
     .unwrap();
 
     assert!(total >= 2, "system 类型消息应 >= 2");
-    assert!(list.iter().all(|m| m.msg_type == "system"), "所有消息应为 system 类型");
+    assert!(
+        list.iter().all(|m| m.msg_type == "system"),
+        "所有消息应为 system 类型"
+    );
 }

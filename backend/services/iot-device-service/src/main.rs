@@ -11,25 +11,25 @@ mod models;
 mod openapi;
 mod services;
 
-use std::sync::Arc;
 use axum::{
-    Router,
     routing::{get, post, put},
+    Router,
 };
 use rumqttc::QoS;
-use tower_http::{compression::CompressionLayer, trace::TraceLayer, cors::CorsLayer};
+use std::sync::Arc;
+use tower_http::{compression::CompressionLayer, cors::CorsLayer, trace::TraceLayer};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::config::AppConfig;
 use crate::handlers::{
-    health::health_check,
-    device::{AppState, get_device, list_devices},
     control::control_device,
+    device::{get_device, list_devices, AppState},
+    health::health_check,
     provision::provision_decode,
     shadow::{get_shadow, update_desired, update_reported},
 };
-use crate::services::{BluFiService, ShadowService, ConnectionManager};
 use crate::openapi::openapi_routes;
+use crate::services::{BluFiService, ConnectionManager, ShadowService};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -50,20 +50,14 @@ async fn main() -> anyhow::Result<()> {
 
     // ---- 初始化服务 ----
     // 1. Shadow 服务
-    let shadow_service = ShadowService::new(
-        &config.redis.url,
-        config.redis.device_shadow_ttl_secs,
-    )
-    .await
-    .map_err(|e| anyhow::anyhow!("Failed to init shadow service: {}", e))?;
+    let shadow_service = ShadowService::new(&config.redis.url, config.redis.device_shadow_ttl_secs)
+        .await
+        .map_err(|e| anyhow::anyhow!("Failed to init shadow service: {}", e))?;
     tracing::info!("Shadow service initialized");
 
     // 2. BluFi 服务
-    let blufi_service = BluFiService::new(
-        &config.blufi.default_key,
-        &config.blufi.default_iv,
-    )
-    .map_err(|e| anyhow::anyhow!("Failed to init blufi service: {}", e))?;
+    let blufi_service = BluFiService::new(&config.blufi.default_key, &config.blufi.default_iv)
+        .map_err(|e| anyhow::anyhow!("Failed to init blufi service: {}", e))?;
     tracing::info!("BluFi service initialized");
 
     // ---- 初始化 MQTT 客户端 + ConnectionManager ----
@@ -78,11 +72,7 @@ async fn main() -> anyhow::Result<()> {
         (emqx_url_stripped.to_string(), 1883)
     };
 
-    let mut mqtt_options = rumqttc::MqttOptions::new(
-        &config.emqx.client_id,
-        mqtt_host,
-        mqtt_port,
-    );
+    let mut mqtt_options = rumqttc::MqttOptions::new(&config.emqx.client_id, mqtt_host, mqtt_port);
     mqtt_options.set_keep_alive(std::time::Duration::from_secs(30));
     if let (Some(u), Some(p)) = (config.emqx.username.as_ref(), config.emqx.password.as_ref()) {
         mqtt_options.set_credentials(u, p);
@@ -93,10 +83,7 @@ async fn main() -> anyhow::Result<()> {
 
     let shadow_arc = Arc::new(shadow_service);
     // 订阅设备状态上行主题（见 docs/mqtt-shadow-uplink.md）
-    for topic in [
-        "yedall/+/+/state",
-        "devices/+/state",
-    ] {
+    for topic in ["yedall/+/+/state", "devices/+/state"] {
         if let Err(e) = mqtt_client.subscribe(topic, QoS::AtLeastOnce).await {
             tracing::error!("MQTT subscribe {} failed: {}", topic, e);
         } else {
@@ -104,10 +91,7 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    tokio::spawn(run_mqtt_event_loop(
-        event_loop,
-        Arc::clone(&shadow_arc),
-    ));
+    tokio::spawn(run_mqtt_event_loop(event_loop, Arc::clone(&shadow_arc)));
 
     // 创建 ConnectionManager（注册所有适配器）
     let connection_manager = ConnectionManager::new(mqtt_client.clone());
@@ -164,21 +148,14 @@ async fn main() -> anyhow::Result<()> {
 }
 
 /// MQTT 上行 → Redis 设备影子 `reported`（浅合并）
-async fn run_mqtt_event_loop(
-    mut event_loop: rumqttc::EventLoop,
-    shadow: Arc<ShadowService>,
-) {
+async fn run_mqtt_event_loop(mut event_loop: rumqttc::EventLoop, shadow: Arc<ShadowService>) {
     use rumqttc::{Event, Packet};
     loop {
         match event_loop.poll().await {
             Ok(Event::Incoming(Packet::Publish(publish))) => {
                 let topic = publish.topic.clone();
                 let payload = publish.payload;
-                tracing::debug!(
-                    "MQTT ← {}: {}",
-                    topic,
-                    String::from_utf8_lossy(&payload)
-                );
+                tracing::debug!("MQTT ← {}: {}", topic, String::from_utf8_lossy(&payload));
 
                 if let Some(device_id) = parse_state_topic_device_id(&topic) {
                     if let Some(patch) = mqtt_payload_to_reported_patch(&payload) {
@@ -232,11 +209,7 @@ fn merge_shallow_json(base: &serde_json::Value, patch: &serde_json::Value) -> se
     }
 }
 
-async fn apply_uplink_to_shadow(
-    shadow: &ShadowService,
-    device_id: &str,
-    patch: serde_json::Value,
-) {
+async fn apply_uplink_to_shadow(shadow: &ShadowService, device_id: &str, patch: serde_json::Value) {
     let merged = match shadow.get(device_id).await {
         Ok(Some(s)) => merge_shallow_json(&s.reported, &patch),
         _ => patch,

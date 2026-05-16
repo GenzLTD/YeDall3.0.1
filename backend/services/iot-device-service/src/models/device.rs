@@ -51,7 +51,7 @@ pub struct DeviceShadow {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BluFiProvisionRequest {
     pub device_id: String,
-    pub blufi_frame: String,  // Base64 编码的 BluFi 帧
+    pub blufi_frame: String, // Base64 编码的 BluFi 帧
 }
 
 /// BluFi 配网响应

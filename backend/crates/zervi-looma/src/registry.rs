@@ -49,8 +49,9 @@ struct FieldProp {
 
 impl CanonicalRegistry {
     pub fn global() -> &'static Self {
-        static REGISTRY: LazyLock<CanonicalRegistry> =
-            LazyLock::new(|| CanonicalRegistry::parse(LAYER0_JSON).expect("embedded layer0_identity.json"));
+        static REGISTRY: LazyLock<CanonicalRegistry> = LazyLock::new(|| {
+            CanonicalRegistry::parse(LAYER0_JSON).expect("embedded layer0_identity.json")
+        });
         &REGISTRY
     }
 
@@ -61,8 +62,8 @@ impl CanonicalRegistry {
         let mut alias_to_canonical = HashMap::new();
 
         for (json_key, raw) in root.properties {
-            let prop: FieldProp =
-                serde_json::from_value(raw).map_err(|e| LoomaError::Schema(format!("field {json_key}: {e}")))?;
+            let prop: FieldProp = serde_json::from_value(raw)
+                .map_err(|e| LoomaError::Schema(format!("field {json_key}: {e}")))?;
             let tier = prop
                 .privacy_level
                 .as_deref()
@@ -93,9 +94,11 @@ impl CanonicalRegistry {
     }
 
     pub fn resolve(&self, name: &str) -> Option<&CanonicalFieldMeta> {
-        self.by_canonical
-            .get(name)
-            .or_else(|| self.alias_to_canonical.get(name).and_then(|c| self.by_canonical.get(c)))
+        self.by_canonical.get(name).or_else(|| {
+            self.alias_to_canonical
+                .get(name)
+                .and_then(|c| self.by_canonical.get(c))
+        })
     }
 
     pub fn privacy_tier_help(&self) -> &HashMap<String, String> {

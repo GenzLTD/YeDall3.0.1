@@ -18,7 +18,10 @@ use axum::{
 use tower_http::cors::CorsLayer;
 use tower_http::trace::TraceLayer;
 
-use crate::handlers::{auth as auth_handler, device as device_handler, message as message_handler, org as org_handler, user as user_handler};
+use crate::handlers::{
+    auth as auth_handler, device as device_handler, message as message_handler, org as org_handler,
+    user as user_handler,
+};
 use crate::middleware::require_auth;
 
 /// 全局应用状态
@@ -72,7 +75,10 @@ pub fn build_router(state: AppState) -> Router {
         .route("/{deviceId}/control", post(device_handler::control_device))
         .route("/{deviceId}/status", get(device_handler::get_device_status))
         .route("/{deviceId}/logs", get(device_handler::get_device_logs))
-        .route("/{deviceId}/firmware", get(device_handler::get_device_firmware))
+        .route(
+            "/{deviceId}/firmware",
+            get(device_handler::get_device_firmware),
+        )
         .route(
             "/{deviceId}/firmware/upgrade",
             post(device_handler::upgrade_firmware),
@@ -88,7 +94,10 @@ pub fn build_router(state: AppState) -> Router {
         .route("/read-all", put(message_handler::mark_all_as_read))
         .route("/unread-count", get(message_handler::get_unread_count))
         .route("/{messageId}", delete(message_handler::delete_message))
-        .route("/{messageId}/detail", get(message_handler::get_message_detail))
+        .route(
+            "/{messageId}/detail",
+            get(message_handler::get_message_detail),
+        )
         .route("/{messageId}/read", put(message_handler::mark_as_read))
         .route("/{messageId}/handle", post(message_handler::handle_apply))
         .route_layer(from_fn_with_state(state.clone(), require_auth));

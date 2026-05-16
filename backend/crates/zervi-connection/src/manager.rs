@@ -5,7 +5,7 @@
 //!
 //! ## 使用方式
 //!
-//! ```rust
+//! ```rust,ignore
 //! let mqtt_client = ...; // 从配置或外部环境获取
 //! let manager = ConnectionManager::new(mqtt_client);
 //!
@@ -35,8 +35,7 @@ impl ConnectionManager {
     ///
     /// - `mqtt_client`: EMQX 的 rumqttc AsyncClient
     pub fn new(mqtt_client: rumqttc::AsyncClient) -> Self {
-        let mut adapters: HashMap<ConnectionType, Arc<dyn ConnectionAdapter>> =
-            HashMap::new();
+        let mut adapters: HashMap<ConnectionType, Arc<dyn ConnectionAdapter>> = HashMap::new();
 
         // 注册 WiFi 适配器
         adapters.insert(
@@ -78,10 +77,7 @@ impl ConnectionManager {
     }
 
     /// 根据连接方式获取适配器
-    pub fn get_adapter(
-        &self,
-        conn_type: &ConnectionType,
-    ) -> Option<&Arc<dyn ConnectionAdapter>> {
+    pub fn get_adapter(&self, conn_type: &ConnectionType) -> Option<&Arc<dyn ConnectionAdapter>> {
         self.adapters.get(conn_type)
     }
 
@@ -97,9 +93,7 @@ impl ConnectionManager {
         let adapter = self
             .adapters
             .get(device_connection_type)
-            .ok_or_else(|| {
-                ConnectionError::UnsupportedConnectionType(*device_connection_type)
-            })?;
+            .ok_or_else(|| ConnectionError::UnsupportedConnectionType(*device_connection_type))?;
 
         adapter.send_command(device_id, command).await
     }
@@ -114,9 +108,7 @@ impl ConnectionManager {
         let adapter = self
             .adapters
             .get(device_connection_type)
-            .ok_or_else(|| {
-                ConnectionError::UnsupportedConnectionType(*device_connection_type)
-            })?;
+            .ok_or_else(|| ConnectionError::UnsupportedConnectionType(*device_connection_type))?;
 
         adapter
             .ping(device_id, std::time::Duration::from_millis(timeout_ms))

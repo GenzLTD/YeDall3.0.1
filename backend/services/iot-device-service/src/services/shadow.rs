@@ -31,7 +31,8 @@ impl ShadowService {
         let key = self.shadow_key(device_id);
         let mut conn = self.conn.clone();
 
-        let json: Option<String> = conn.get(&key)
+        let json: Option<String> = conn
+            .get(&key)
             .await
             .map_err(|e| DeviceError::Redis(e.to_string()))?;
 
@@ -48,8 +49,8 @@ impl ShadowService {
     /// 创建或更新设备影子
     pub async fn set(&self, shadow: &DeviceShadow) -> Result<()> {
         let key = self.shadow_key(&shadow.device_id);
-        let json = serde_json::to_string(shadow)
-            .map_err(|e| DeviceError::Internal(e.to_string()))?;
+        let json =
+            serde_json::to_string(shadow).map_err(|e| DeviceError::Internal(e.to_string()))?;
 
         let mut conn = self.conn.clone();
         let ttl_secs: usize = self
@@ -69,15 +70,14 @@ impl ShadowService {
         device_id: &str,
         desired: serde_json::Value,
     ) -> Result<DeviceShadow> {
-        let mut shadow = self.get(device_id).await?
-            .unwrap_or_else(|| DeviceShadow {
-                device_id: device_id.to_string(),
-                desired: json!({}),
-                reported: json!({}),
-                delta: None,
-                version: 0,
-                updated_at: chrono::Utc::now(),
-            });
+        let mut shadow = self.get(device_id).await?.unwrap_or_else(|| DeviceShadow {
+            device_id: device_id.to_string(),
+            desired: json!({}),
+            reported: json!({}),
+            delta: None,
+            version: 0,
+            updated_at: chrono::Utc::now(),
+        });
 
         shadow.desired = desired;
         shadow.version += 1;
@@ -96,15 +96,14 @@ impl ShadowService {
         device_id: &str,
         reported: serde_json::Value,
     ) -> Result<DeviceShadow> {
-        let mut shadow = self.get(device_id).await?
-            .unwrap_or_else(|| DeviceShadow {
-                device_id: device_id.to_string(),
-                desired: json!({}),
-                reported: json!({}),
-                delta: None,
-                version: 0,
-                updated_at: chrono::Utc::now(),
-            });
+        let mut shadow = self.get(device_id).await?.unwrap_or_else(|| DeviceShadow {
+            device_id: device_id.to_string(),
+            desired: json!({}),
+            reported: json!({}),
+            delta: None,
+            version: 0,
+            updated_at: chrono::Utc::now(),
+        });
 
         shadow.reported = reported;
         shadow.version += 1;

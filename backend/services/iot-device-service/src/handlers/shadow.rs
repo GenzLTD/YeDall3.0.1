@@ -15,8 +15,9 @@ pub async fn get_shadow(
     State(state): State<AppState>,
     Path(device_id): Path<String>,
 ) -> Result<Json<DeviceShadow>> {
-    let shadow = state.shadow_service.get(&device_id).await?
-        .ok_or_else(|| DeviceError::NotFound(format!("Shadow not found for device: {}", device_id)))?;
+    let shadow = state.shadow_service.get(&device_id).await?.ok_or_else(|| {
+        DeviceError::NotFound(format!("Shadow not found for device: {}", device_id))
+    })?;
 
     Ok(Json(shadow))
 }

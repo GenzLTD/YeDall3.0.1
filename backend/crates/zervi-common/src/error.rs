@@ -102,7 +102,11 @@ impl IntoResponse for AppError {
             // 5xx 错误
             AppError::DatabaseError(err) => {
                 tracing::error!("Database error: {:?}", err);
-                (StatusCode::INTERNAL_SERVER_ERROR, 500, "Database error".to_string())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    500,
+                    "Database error".to_string(),
+                )
             }
             AppError::RedisError(msg) => {
                 tracing::error!("Redis error: {}", msg);
@@ -122,9 +126,7 @@ impl IntoResponse for AppError {
                 (StatusCode::INTERNAL_SERVER_ERROR, 500, msg.clone())
             }
             AppError::TokenExpired => (StatusCode::UNAUTHORIZED, 401, "Token expired".to_string()),
-            AppError::TokenInvalid => {
-                (StatusCode::UNAUTHORIZED, 401, "Token invalid".to_string())
-            }
+            AppError::TokenInvalid => (StatusCode::UNAUTHORIZED, 401, "Token invalid".to_string()),
             AppError::InternalServerError(msg) => {
                 tracing::error!("Internal server error: {}", msg);
                 (StatusCode::INTERNAL_SERVER_ERROR, 500, msg.clone())

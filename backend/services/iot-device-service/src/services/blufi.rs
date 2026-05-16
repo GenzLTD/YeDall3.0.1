@@ -2,8 +2,8 @@
 // 调用 zervi-blufi-crypto 实现 BluFi 帧解密和配网数据提取
 
 use crate::error::{DeviceError, Result};
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use serde::{Deserialize, Serialize};
-use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 
 /// BluFi 帧类型
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -63,13 +63,17 @@ impl BluFiService {
         key_arr.copy_from_slice(&key);
         iv_arr.copy_from_slice(&iv);
 
-        Ok(Self { key: key_arr, iv: iv_arr })
+        Ok(Self {
+            key: key_arr,
+            iv: iv_arr,
+        })
     }
 
     /// 解密 BluFi 帧
     pub fn decrypt_frame(&self, frame_base64: &str) -> Result<BluFiFrameResult> {
         // Base64 解码
-        let frame_bytes = BASE64.decode(frame_base64)
+        let frame_bytes = BASE64
+            .decode(frame_base64)
             .map_err(|e| DeviceError::BluFiError(format!("Base64 decode error: {}", e)))?;
 
         if frame_bytes.len() < 5 {
@@ -94,10 +98,8 @@ impl BluFiService {
         let payload = frame_bytes[3..3 + length].to_vec();
 
         // 校验和验证
-        let received_checksum = u16::from_be_bytes([
-            frame_bytes[3 + length],
-            frame_bytes[3 + length + 1],
-        ]);
+        let received_checksum =
+            u16::from_be_bytes([frame_bytes[3 + length], frame_bytes[3 + length + 1]]);
 
         let calculated_checksum = self.calculate_checksum(&frame_bytes[0..3 + length]);
         if received_checksum != calculated_checksum {
@@ -189,7 +191,7 @@ impl BluFiService {
     /// AES-128-OFB 解密（与加密相同：逐块生成密钥流后 XOR；不依赖 `ofb` 以免与 `aes 0.8` / `cipher 0.4` 版本冲突）
     fn aes_ofb_decrypt(&self, ciphertext: &[u8]) -> Result<Vec<u8>> {
         use aes::Aes128;
-        use cipher::{BlockEncrypt, KeyInit, generic_array::GenericArray};
+        use cipher::{generic_array::GenericArray, BlockEncrypt, KeyInit};
 
         let key = GenericArray::from(self.key);
         let cipher = Aes128::new(&key);

@@ -19,11 +19,11 @@
 //!     .layer(logging::logging_layer())
 //!     .layer(trace::trace_layer());
 
+pub mod compression;
 pub mod cors;
 pub mod logging;
-pub mod compression;
 pub mod rate_limit;
 
+pub use compression::compression_layer;
 pub use cors::cors_layer;
 pub use logging::logging_layer;
-pub use compression::compression_layer;

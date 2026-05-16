@@ -35,7 +35,7 @@ pub struct UserInfo {
     pub id: String,
     pub nickname: String,
     pub avatar: String,
-    pub phone: String,          // 脱敏后的手机号
+    pub phone: String, // 脱敏后的手机号
     pub email: Option<String>,
     pub role: String,
     pub created_at: String,
@@ -44,11 +44,12 @@ pub struct UserInfo {
 impl From<User> for UserInfo {
     fn from(u: User) -> Self {
         // 手机号脱敏：138****8888
-        let phone = u.phone
+        let phone = u
+            .phone
             .as_deref()
             .map(|p| {
                 if p.len() >= 11 {
-                    format!("{}****{}", &p[..3], &p[p.len()-4..])
+                    format!("{}****{}", &p[..3], &p[p.len() - 4..])
                 } else {
                     p.to_string()
                 }
@@ -58,7 +59,9 @@ impl From<User> for UserInfo {
         Self {
             id: u.id.to_string(),
             nickname: u.nickname,
-            avatar: u.avatar.unwrap_or_else(|| "https://picsum.photos/200".to_string()),
+            avatar: u
+                .avatar
+                .unwrap_or_else(|| "https://picsum.photos/200".to_string()),
             phone,
             email: u.email,
             role: u.role,

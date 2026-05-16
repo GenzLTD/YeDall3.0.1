@@ -172,13 +172,14 @@ impl DeepSeekClient {
             let body = resp.text().await.unwrap_or_default();
             return Err(AppError::DeepSeekError(format!(
                 "API error {}: {}",
-                status,
-                body
+                status, body
             )));
         }
 
-        let parsed: DeepSeekResponse =
-            resp.json().await.map_err(|e| AppError::DeepSeekError(e.to_string()))?;
+        let parsed: DeepSeekResponse = resp
+            .json()
+            .await
+            .map_err(|e| AppError::DeepSeekError(e.to_string()))?;
 
         let content = parsed
             .choices
@@ -249,17 +250,13 @@ impl DeepSeekClient {
             let body = resp.text().await.unwrap_or_default();
             return Err(AppError::DeepSeekError(format!(
                 "API error {}: {}",
-                status,
-                body
+                status, body
             )));
         }
 
         let stream = resp
             .bytes_stream()
-            .map(|chunk_result| {
-                chunk_result
-                    .map_err(|e| AppError::DeepSeekError(e.to_string()))
-            })
+            .map(|chunk_result| chunk_result.map_err(|e| AppError::DeepSeekError(e.to_string())))
             .filter_map(|result| async move {
                 match result {
                     Ok(bytes) => {

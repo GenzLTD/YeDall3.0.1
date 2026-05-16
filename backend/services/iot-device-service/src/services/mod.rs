@@ -1,8 +1,8 @@
 // IoT Device Service — 服务模块
 
 pub mod blufi;
-pub mod shadow;
 pub mod mqtt;
+pub mod shadow;
 
 pub use blufi::*;
 pub use shadow::*;

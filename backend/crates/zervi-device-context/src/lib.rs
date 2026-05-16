@@ -7,7 +7,7 @@
 //!
 //! # Example
 //!
-//! ```rust,no_run
+//! ```rust,ignore
 //! use zervi_device_context::{DeviceContextCache, DeviceContext};
 //!
 //! #[tokio::main]
@@ -208,8 +208,16 @@ impl DeviceContextCache {
                 serde_json::to_string(&ctx.state).unwrap_or_default()
             ),
             "smart_light" => {
-                let power = ctx.state.get("power").and_then(|v| v.as_str()).unwrap_or("未知");
-                let brightness = ctx.state.get("brightness").and_then(|v| v.as_u64()).unwrap_or(0);
+                let power = ctx
+                    .state
+                    .get("power")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("未知");
+                let brightness = ctx
+                    .state
+                    .get("brightness")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0);
                 format!(
                     "{} 是一盏智能灯泡，当前{}，亮度{}%。",
                     ctx.device_name,
@@ -254,10 +262,7 @@ impl DeviceContextCache {
                 "手势识别".to_string(),
                 "触觉反馈".to_string(),
             ],
-            _ => vec![
-                "设备控制".to_string(),
-                "状态查询".to_string(),
-            ],
+            _ => vec!["设备控制".to_string(), "状态查询".to_string()],
         }
     }
 

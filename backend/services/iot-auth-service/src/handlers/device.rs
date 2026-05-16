@@ -40,7 +40,7 @@ pub struct AddDeviceReq {
     #[serde(rename = "type")]
     pub device_type: Option<String>,
     pub model: Option<String>,
-    pub device_id: Option<String>,   // 扫码添加时的设备标识
+    pub device_id: Option<String>, // 扫码添加时的设备标识
     pub state: Option<JsonValue>,
 }
 
@@ -75,7 +75,9 @@ pub struct GetDeviceLogsReq {
     #[serde(default = "default_limit")]
     pub limit: i64,
 }
-fn default_limit() -> i64 { 50 }
+fn default_limit() -> i64 {
+    50
+}
 
 /// POST /api/devices/:deviceId/firmware/upgrade
 #[derive(Debug, Deserialize)]
@@ -176,7 +178,7 @@ pub async fn add_device(
         &req.name,
         device_type,
         req.model.as_deref(),
-        req.device_id.as_deref(),  // 扫码时的 deviceId 作为 mqtt_client_id
+        req.device_id.as_deref(), // 扫码时的 deviceId 作为 mqtt_client_id
         &state_val,
     )
     .await?;
@@ -278,12 +280,7 @@ pub async fn provision_device(
 
     // TODO: 实际 BluFi 配网流程需要与 ESP32 设备交互
     // 当前仅记录配网信息
-    device_repo::provision_device(
-        &state.pg,
-        device_id,
-        req.mqtt_client_id.as_deref(),
-    )
-    .await?;
+    device_repo::provision_device(&state.pg, device_id, req.mqtt_client_id.as_deref()).await?;
 
     tracing::info!(device_id = %device_id, "Device provisioned");
 

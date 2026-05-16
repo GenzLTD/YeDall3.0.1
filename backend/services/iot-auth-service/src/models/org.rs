@@ -40,7 +40,7 @@ pub struct OrgInfo {
     pub avatar: String,
     pub org_type: String,
     pub owner_id: String,
-    pub my_role: String,          // 当前用户在此组织中的角色
+    pub my_role: String, // 当前用户在此组织中的角色
     pub member_count: i64,
     pub created_at: String,
 }

@@ -28,11 +28,11 @@
 //!     return jwt.decode(token, secret, algorithms=["HS256"])
 //! ```
 
-pub mod token;
 pub mod http;
+pub mod token;
 
+pub use http::{post_multipart_with_service_token, post_with_service_token};
 pub use token::{
     generate_service_token, verify_service_token, verify_service_token_any_target,
     ServiceTokenClaims,
 };
-pub use http::{post_with_service_token, post_multipart_with_service_token};

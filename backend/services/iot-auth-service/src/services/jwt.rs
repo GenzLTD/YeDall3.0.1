@@ -33,7 +33,7 @@ pub struct Claims {
 pub struct TokenPair {
     pub token: String,
     pub refresh_token: String,
-    pub expires_in: i64,    // Access Token 有效期（秒），对应前端 storage.js
+    pub expires_in: i64, // Access Token 有效期（秒），对应前端 storage.js
 }
 
 /// 生成 Token 对（access + refresh）

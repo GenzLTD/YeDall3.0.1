@@ -21,9 +21,11 @@ use crate::{
 pub struct SendSmsReq {
     pub phone: String,
     #[serde(default = "default_login")]
-    pub r#type: String,    // login / register / reset
+    pub r#type: String, // login / register / reset
 }
-fn default_login() -> String { "login".to_string() }
+fn default_login() -> String {
+    "login".to_string()
+}
 
 /// POST /api/auth/register
 #[derive(Debug, Deserialize)]
@@ -37,10 +39,10 @@ pub struct RegisterReq {
 #[derive(Debug, Deserialize)]
 pub struct LoginReq {
     pub phone: Option<String>,
-    pub code: Option<String>,       // 手机号登录时的验证码
+    pub code: Option<String>, // 手机号登录时的验证码
     #[allow(dead_code)]
-    pub wechat_code: Option<String>,// 微信登录时的 code
-    pub r#type: String,             // phone / wechat / quick
+    pub wechat_code: Option<String>, // 微信登录时的 code
+    pub r#type: String,       // phone / wechat / quick
 }
 
 /// POST /api/auth/refresh
@@ -153,8 +155,14 @@ pub async fn login(
 
     let user: User = match req.r#type.as_str() {
         "phone" => {
-            let phone = req.phone.as_deref().ok_or_else(|| AppError::bad_request("缺少手机号"))?;
-            let code  = req.code.as_deref().ok_or_else(|| AppError::bad_request("缺少验证码"))?;
+            let phone = req
+                .phone
+                .as_deref()
+                .ok_or_else(|| AppError::bad_request("缺少手机号"))?;
+            let code = req
+                .code
+                .as_deref()
+                .ok_or_else(|| AppError::bad_request("缺少验证码"))?;
 
             // 验证短信验证码
             let mut redis = state.redis.clone();
@@ -175,7 +183,9 @@ pub async fn login(
         "wechat" => {
             // TODO: 调用微信 code2session 换取 openid
             // 目前返回占位错误，等待微信小程序 AppID 配置
-            return Err(AppError::internal("微信登录待接入，请先使用手机号或快速登录"));
+            return Err(AppError::internal(
+                "微信登录待接入，请先使用手机号或快速登录",
+            ));
         }
 
         "quick" => {
@@ -199,14 +209,7 @@ pub async fn login(
     let mut orgs = org_repo::find_orgs_by_user(pg, user.id).await?;
     // 自动创建默认家庭组织（兼容旧用户/旧 token）
     if orgs.is_empty() {
-        let _ = org_repo::create_org(
-            pg,
-            "我的家庭",
-            Some("自动创建"),
-            None,
-            "home",
-            user.id,
-        ).await;
+        let _ = org_repo::create_org(pg, "我的家庭", Some("自动创建"), None, "home", user.id).await;
         // 重新查询（并发场景下可能已被其他请求创建）
         orgs = org_repo::find_orgs_by_user(pg, user.id).await?;
     }
@@ -290,8 +293,7 @@ pub async fn refresh_token(
 
     // 查询用户
     let pg = &state.pg;
-    let user_id = uuid::Uuid::parse_str(&claims.sub)
-        .map_err(|_| AppError::TokenInvalid)?;
+    let user_id = uuid::Uuid::parse_str(&claims.sub).map_err(|_| AppError::TokenInvalid)?;
     let user = user_repo::find_by_id(pg, user_id)
         .await?
         .ok_or_else(|| AppError::unauthorized("用户不存在"))?;
@@ -309,14 +311,7 @@ pub async fn refresh_token(
     let mut orgs = org_repo::find_orgs_by_user(pg, user.id).await?;
     // 自动创建默认家庭组织（兼容旧用户/旧 token）
     if orgs.is_empty() {
-        let _ = org_repo::create_org(
-            pg,
-            "我的家庭",
-            Some("自动创建"),
-            None,
-            "home",
-            user.id,
-        ).await;
+        let _ = org_repo::create_org(pg, "我的家庭", Some("自动创建"), None, "home", user.id).await;
         // 重新查询（并发场景下可能已被其他请求创建）
         orgs = org_repo::find_orgs_by_user(pg, user.id).await?;
     }
@@ -341,4 +336,3 @@ pub async fn refresh_token(
         expires_in: tokens.expires_in,
     })))
 }
-

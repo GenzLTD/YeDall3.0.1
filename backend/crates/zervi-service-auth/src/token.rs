@@ -74,7 +74,10 @@ pub fn verify_service_token(
 
     // 验证目标服务
     if token_data.claims.target != expected_target {
-        return Err(anyhow!("Target service mismatch: expected {}", expected_target));
+        return Err(anyhow!(
+            "Target service mismatch: expected {}",
+            expected_target
+        ));
     }
 
     // 验证过期时间

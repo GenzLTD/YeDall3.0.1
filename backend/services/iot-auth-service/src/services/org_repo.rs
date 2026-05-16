@@ -6,7 +6,7 @@ use sqlx::{PgPool, Row};
 use uuid::Uuid;
 use zervi_common::Result;
 
-use crate::models::org::{Org, OrgMember, OrgMemberInfo, OrgInfo};
+use crate::models::org::{Org, OrgInfo, OrgMember, OrgMemberInfo};
 
 // ==================== 组织 CRUD ====================
 
@@ -31,7 +31,10 @@ pub async fn find_orgs_by_user(pool: &PgPool, user_id: Uuid) -> Result<Vec<OrgIn
         .map(|r| OrgInfo {
             id: r.get::<Uuid, _>("id").to_string(),
             name: r.get("name"),
-            description: r.try_get::<Option<String>, _>("description").unwrap_or_default().unwrap_or_default(),
+            description: r
+                .try_get::<Option<String>, _>("description")
+                .unwrap_or_default()
+                .unwrap_or_default(),
             avatar: r
                 .try_get::<Option<String>, _>("avatar")
                 .unwrap_or_default()
@@ -40,17 +43,15 @@ pub async fn find_orgs_by_user(pool: &PgPool, user_id: Uuid) -> Result<Vec<OrgIn
             owner_id: r.get::<Uuid, _>("owner_id").to_string(),
             my_role: r.get("my_role"),
             member_count: r.get::<i64, _>("member_count"),
-            created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
+            created_at: r
+                .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+                .to_rfc3339(),
         })
         .collect())
 }
 
 /// 查询组织详情（含当前用户角色）
-pub async fn find_org_by_id(
-    pool: &PgPool,
-    org_id: Uuid,
-    user_id: Uuid,
-) -> Result<Option<OrgInfo>> {
+pub async fn find_org_by_id(pool: &PgPool, org_id: Uuid, user_id: Uuid) -> Result<Option<OrgInfo>> {
     let row = sqlx::query(
         "SELECT o.id, o.name, o.description, o.avatar, o.org_type, o.owner_id,
                 om.role AS my_role,
@@ -68,7 +69,10 @@ pub async fn find_org_by_id(
     Ok(row.map(|r| OrgInfo {
         id: r.get::<Uuid, _>("id").to_string(),
         name: r.get("name"),
-        description: r.try_get::<Option<String>, _>("description").unwrap_or_default().unwrap_or_default(),
+        description: r
+            .try_get::<Option<String>, _>("description")
+            .unwrap_or_default()
+            .unwrap_or_default(),
         avatar: r
             .try_get::<Option<String>, _>("avatar")
             .unwrap_or_default()
@@ -77,7 +81,9 @@ pub async fn find_org_by_id(
         owner_id: r.get::<Uuid, _>("owner_id").to_string(),
         my_role: r.get("my_role"),
         member_count: r.get::<i64, _>("member_count"),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
+        created_at: r
+            .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+            .to_rfc3339(),
     }))
 }
 
@@ -116,13 +122,11 @@ pub async fn create_org(
     };
 
     // 创建者自动成为 owner 成员
-    sqlx::query(
-        "INSERT INTO org_members (org_id, user_id, role) VALUES ($1, $2, 'owner')",
-    )
-    .bind(org.id)
-    .bind(owner_id)
-    .execute(pool)
-    .await?;
+    sqlx::query("INSERT INTO org_members (org_id, user_id, role) VALUES ($1, $2, 'owner')")
+        .bind(org.id)
+        .bind(owner_id)
+        .execute(pool)
+        .await?;
 
     Ok(org)
 }
@@ -194,7 +198,9 @@ pub async fn find_members_by_org(pool: &PgPool, org_id: Uuid) -> Result<Vec<OrgM
             nickname: r.get("nickname"),
             avatar: r.get("avatar"),
             role: r.get("role"),
-            joined_at: r.get::<chrono::DateTime<chrono::Utc>, _>("joined_at").to_rfc3339(),
+            joined_at: r
+                .get::<chrono::DateTime<chrono::Utc>, _>("joined_at")
+                .to_rfc3339(),
         })
         .collect())
 }
@@ -227,13 +233,12 @@ pub async fn add_member_by_phone(
     role: &str,
 ) -> Result<OrgMemberInfo> {
     // 先查找用户
-    let user_row = sqlx::query(
-        "SELECT id, nickname, avatar FROM users WHERE phone = $1 AND is_active = TRUE",
-    )
-    .bind(phone)
-    .fetch_optional(pool)
-    .await?
-    .ok_or_else(|| sqlx::Error::RowNotFound)?;
+    let user_row =
+        sqlx::query("SELECT id, nickname, avatar FROM users WHERE phone = $1 AND is_active = TRUE")
+            .bind(phone)
+            .fetch_optional(pool)
+            .await?
+            .ok_or_else(|| sqlx::Error::RowNotFound)?;
 
     let user_id: Uuid = user_row.get("id");
 
@@ -260,7 +265,9 @@ pub async fn add_member_by_phone(
             .unwrap_or_default()
             .unwrap_or_else(|| "https://picsum.photos/200".to_string()),
         role: row.get("role"),
-        joined_at: row.get::<chrono::DateTime<chrono::Utc>, _>("joined_at").to_rfc3339(),
+        joined_at: row
+            .get::<chrono::DateTime<chrono::Utc>, _>("joined_at")
+            .to_rfc3339(),
     })
 }
 

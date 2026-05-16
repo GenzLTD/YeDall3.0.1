@@ -18,9 +18,7 @@ pub struct AppState {
 
 /// 列出设备
 /// GET /api/devices?org_id=xxx
-pub async fn list_devices(
-    State(_state): State<AppState>,
-) -> Result<Json<Vec<DeviceResponse>>> {
+pub async fn list_devices(State(_state): State<AppState>) -> Result<Json<Vec<DeviceResponse>>> {
     // TODO: 从数据库查询设备列表
     // 暂时返回空列表
     Ok(Json(vec![]))
@@ -35,10 +33,7 @@ pub async fn get_device(
     // 获取设备影子
     let shadow = state.shadow_service.get(&device_id).await?;
 
-    Ok(Json(DeviceDetailResponse {
-        device_id,
-        shadow,
-    }))
+    Ok(Json(DeviceDetailResponse { device_id, shadow }))
 }
 
 /// 设备响应

@@ -3,13 +3,13 @@
 //! 所有设备连接方式均需实现 `ConnectionAdapter` trait。
 //! 后端业务逻辑通过 `ConnectionManager` 调用适配器，无需关心底层连接方式。
 
-pub mod wifi;
 pub mod ble;
 pub mod starflash;
+pub mod wifi;
 
-pub use wifi::WiFiConnectionAdapter;
 pub use ble::BleConnectionAdapter;
 pub use starflash::StarFlashConnectionAdapter;
+pub use wifi::WiFiConnectionAdapter;
 
 use async_trait::async_trait;
 use futures::Stream;

@@ -21,8 +21,7 @@ pub struct DeviceContextManager {
 
 impl DeviceContextManager {
     pub async fn new(redis_url: &str, ttl_secs: u64) -> Result<Self, AppError> {
-        let client = redis::Client::open(redis_url)
-            .map_err(|e| AppError::RedisError(e))?;
+        let client = redis::Client::open(redis_url).map_err(|e| AppError::RedisError(e))?;
         let conn = ConnectionManager::new(client)
             .await
             .map_err(|e| AppError::RedisError(e))?;
@@ -37,11 +36,10 @@ impl DeviceContextManager {
     pub async fn set_device(&self, ctx: &DeviceContext) -> Result<(), AppError> {
         let mut conn = self.redis.write().await;
         let key = format!("device:{}", ctx.device_id);
-        let json = serde_json::to_string(ctx)
-            .map_err(|e| AppError::InternalError(e.to_string()))?;
+        let json =
+            serde_json::to_string(ctx).map_err(|e| AppError::InternalError(e.to_string()))?;
 
-        conn
-            .set_ex::<_, _, ()>(&key, &json, self.ttl_secs as usize)
+        conn.set_ex::<_, _, ()>(&key, &json, self.ttl_secs as usize)
             .await?;
         Ok(())
     }
@@ -54,8 +52,8 @@ impl DeviceContextManager {
 
         match json {
             Some(j) => {
-                let ctx: DeviceContext = serde_json::from_str(&j)
-                    .map_err(|e| AppError::InternalError(e.to_string()))?;
+                let ctx: DeviceContext =
+                    serde_json::from_str(&j).map_err(|e| AppError::InternalError(e.to_string()))?;
                 Ok(Some(ctx))
             }
             None => Ok(None),
@@ -70,8 +68,8 @@ impl DeviceContextManager {
 
         match json {
             Some(j) => {
-                let ctxs: Vec<DeviceContext> = serde_json::from_str(&j)
-                    .map_err(|e| AppError::InternalError(e.to_string()))?;
+                let ctxs: Vec<DeviceContext> =
+                    serde_json::from_str(&j).map_err(|e| AppError::InternalError(e.to_string()))?;
                 Ok(ctxs)
             }
             None => Ok(vec![]),
@@ -137,7 +135,10 @@ impl DeviceContextManager {
     }
 
     /// 生成设备能力元数据（从状态 schema 推断）
-    pub fn infer_capabilities(device_type: &str, _state: &serde_json::Value) -> Vec<DeviceCapability> {
+    pub fn infer_capabilities(
+        device_type: &str,
+        _state: &serde_json::Value,
+    ) -> Vec<DeviceCapability> {
         // 基于设备类型的默认能力映射
         match device_type {
             "esp32" | "smart_light" => vec![
@@ -170,7 +171,9 @@ impl DeviceContextManager {
                 DeviceCapability {
                     name: "手势控制".to_string(),
                     action_type: "gesture".to_string(),
-                    params: vec![serde_json::json!({"gesture": "tap|double_tap|long_press|rotate"})],
+                    params: vec![
+                        serde_json::json!({"gesture": "tap|double_tap|long_press|rotate"}),
+                    ],
                     description: "执行预设手势操作".to_string(),
                 },
             ],

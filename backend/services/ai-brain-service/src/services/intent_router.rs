@@ -1,11 +1,11 @@
 // AI Brain Service — 意图路由器
 // 负责将自然语言解析为设备操作指令
 
-use serde::{Deserialize, Serialize};
 use crate::error::AppError;
 use crate::models::{ConversationMessage, Device};
 use crate::services::deepseek::DeepSeekClient;
 use crate::services::device_context::DeviceContextManager;
+use serde::{Deserialize, Serialize};
 
 /// 设备命令
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -20,7 +20,7 @@ pub struct DeviceCommand {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Intent {
     pub original_text: String,
-    pub intent_type: String,       // control / query / scene / unknown
+    pub intent_type: String, // control / query / scene / unknown
     pub target_device: Option<String>,
     pub target_action: Option<String>,
     pub confidence: f32,
@@ -35,7 +35,10 @@ pub struct IntentRouter {
 impl IntentRouter {
     /// 创建新的意图路由器
     pub fn new(deepseek: DeepSeekClient, device_ctx: DeviceContextManager) -> Self {
-        Self { deepseek, device_ctx }
+        Self {
+            deepseek,
+            device_ctx,
+        }
     }
 
     /// 将自然语言路由到设备命令
@@ -76,7 +79,9 @@ impl IntentRouter {
             }
             "scene" => {
                 // 场景执行
-                Err(AppError::BadRequest("请使用 /api/ai/scene/generate 接口".into()))
+                Err(AppError::BadRequest(
+                    "请使用 /api/ai/scene/generate 接口".into(),
+                ))
             }
             "query" => {
                 // 查询类请求不生成命令
@@ -126,14 +131,11 @@ impl IntentRouter {
             timestamp: chrono::Utc::now(),
         }];
 
-        let (content, _) = self
-            .deepseek
-            .chat(messages, system_prompt, false)
-            .await?;
+        let (content, _) = self.deepseek.chat(messages, system_prompt, false).await?;
 
         // 提取 JSON
-        let json_str = extract_json(&content)
-            .ok_or_else(|| AppError::BadRequest("无法解析意图".into()))?;
+        let json_str =
+            extract_json(&content).ok_or_else(|| AppError::BadRequest("无法解析意图".into()))?;
 
         #[derive(Deserialize)]
         struct ParsedIntent {

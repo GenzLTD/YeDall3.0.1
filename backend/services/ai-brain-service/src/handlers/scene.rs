@@ -35,7 +35,10 @@ pub async fn execute_scene(
         .await?;
 
     Ok(Json(ExecuteSceneResponse {
-        success: matches!(result.status, crate::services::scene_executor::ExecutionStatus::Completed),
+        success: matches!(
+            result.status,
+            crate::services::scene_executor::ExecutionStatus::Completed
+        ),
         execution: result,
     }))
 }

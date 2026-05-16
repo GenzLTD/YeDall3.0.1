@@ -2,9 +2,9 @@
 //!
 //! 设备 CRUD + 控制 + 日志 + 固件 + 分享
 
+use serde_json::Value as JsonValue;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
-use serde_json::Value as JsonValue;
 use zervi_common::Result;
 
 use crate::models::device::{DeviceDetailInfo, DeviceInfo, DeviceLogInfo, FirmwareInfo, ShareInfo};
@@ -47,21 +47,35 @@ pub async fn find_devices_by_org(
 
     let rows = q.fetch_all(pool).await?;
 
-    Ok(rows.iter().map(|r| DeviceInfo {
-        id: r.get::<Uuid, _>("id").to_string(),
-        org_id: r.get::<Uuid, _>("org_id").to_string(),
-        name: r.get("name"),
-        device_type: r.get("device_type"),
-        model: r.try_get::<Option<String>, _>("model").unwrap_or_default().unwrap_or_default(),
-        status: r.get("status"),
-        state: r.try_get::<JsonValue, _>("state").unwrap_or_else(|_| JsonValue::Object(Default::default())),
-        firmware_ver: r.try_get::<Option<String>, _>("firmware_ver").unwrap_or_default().unwrap_or_default(),
-        last_seen_at: r.try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
-            .unwrap_or_default()
-            .map(|t| t.to_rfc3339())
-            .unwrap_or_default(),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
-    }).collect())
+    Ok(rows
+        .iter()
+        .map(|r| DeviceInfo {
+            id: r.get::<Uuid, _>("id").to_string(),
+            org_id: r.get::<Uuid, _>("org_id").to_string(),
+            name: r.get("name"),
+            device_type: r.get("device_type"),
+            model: r
+                .try_get::<Option<String>, _>("model")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            status: r.get("status"),
+            state: r
+                .try_get::<JsonValue, _>("state")
+                .unwrap_or_else(|_| JsonValue::Object(Default::default())),
+            firmware_ver: r
+                .try_get::<Option<String>, _>("firmware_ver")
+                .unwrap_or_default()
+                .unwrap_or_default(),
+            last_seen_at: r
+                .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
+                .unwrap_or_default()
+                .map(|t| t.to_rfc3339())
+                .unwrap_or_default(),
+            created_at: r
+                .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+                .to_rfc3339(),
+        })
+        .collect())
 }
 
 /// 查询设备详情
@@ -80,30 +94,46 @@ pub async fn find_device_by_id(pool: &PgPool, device_id: Uuid) -> Result<Option<
         org_id: r.get::<Uuid, _>("org_id").to_string(),
         name: r.get("name"),
         device_type: r.get("device_type"),
-        model: r.try_get::<Option<String>, _>("model").unwrap_or_default().unwrap_or_default(),
-        mqtt_client_id: r.try_get::<Option<String>, _>("mqtt_client_id").unwrap_or_default().unwrap_or_default(),
-        firmware_ver: r.try_get::<Option<String>, _>("firmware_ver").unwrap_or_default().unwrap_or_default(),
-        metadata: r.try_get::<JsonValue, _>("metadata").unwrap_or_else(|_| JsonValue::Object(Default::default())),
-        state: r.try_get::<JsonValue, _>("state").unwrap_or_else(|_| JsonValue::Object(Default::default())),
+        model: r
+            .try_get::<Option<String>, _>("model")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        mqtt_client_id: r
+            .try_get::<Option<String>, _>("mqtt_client_id")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        firmware_ver: r
+            .try_get::<Option<String>, _>("firmware_ver")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        metadata: r
+            .try_get::<JsonValue, _>("metadata")
+            .unwrap_or_else(|_| JsonValue::Object(Default::default())),
+        state: r
+            .try_get::<JsonValue, _>("state")
+            .unwrap_or_else(|_| JsonValue::Object(Default::default())),
         status: r.get("status"),
-        last_seen_at: r.try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
+        last_seen_at: r
+            .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
             .unwrap_or_default()
             .map(|t| t.to_rfc3339())
             .unwrap_or_default(),
         is_active: r.get("is_active"),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
-        updated_at: r.get::<chrono::DateTime<chrono::Utc>, _>("updated_at").to_rfc3339(),
+        created_at: r
+            .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+            .to_rfc3339(),
+        updated_at: r
+            .get::<chrono::DateTime<chrono::Utc>, _>("updated_at")
+            .to_rfc3339(),
     }))
 }
 
 /// 查询设备所属的组织 ID
 pub async fn find_device_org_id(pool: &PgPool, device_id: Uuid) -> Result<Option<Uuid>> {
-    let row = sqlx::query(
-        "SELECT org_id FROM devices WHERE id = $1 AND is_active = TRUE",
-    )
-    .bind(device_id)
-    .fetch_optional(pool)
-    .await?;
+    let row = sqlx::query("SELECT org_id FROM devices WHERE id = $1 AND is_active = TRUE")
+        .bind(device_id)
+        .fetch_optional(pool)
+        .await?;
 
     Ok(row.map(|r| r.get::<Uuid, _>("org_id")))
 }
@@ -140,15 +170,26 @@ pub async fn create_device(
         org_id: row.get::<Uuid, _>("org_id").to_string(),
         name: row.get("name"),
         device_type: row.get("device_type"),
-        model: row.try_get::<Option<String>, _>("model").unwrap_or_default().unwrap_or_default(),
+        model: row
+            .try_get::<Option<String>, _>("model")
+            .unwrap_or_default()
+            .unwrap_or_default(),
         status: row.get("status"),
-        state: row.try_get::<JsonValue, _>("state").unwrap_or_else(|_| JsonValue::Object(Default::default())),
-        firmware_ver: row.try_get::<Option<String>, _>("firmware_ver").unwrap_or_default().unwrap_or_default(),
-        last_seen_at: row.try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
+        state: row
+            .try_get::<JsonValue, _>("state")
+            .unwrap_or_else(|_| JsonValue::Object(Default::default())),
+        firmware_ver: row
+            .try_get::<Option<String>, _>("firmware_ver")
+            .unwrap_or_default()
+            .unwrap_or_default(),
+        last_seen_at: row
+            .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("last_seen_at")
             .unwrap_or_default()
             .map(|t| t.to_rfc3339())
             .unwrap_or_default(),
-        created_at: row.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
+        created_at: row
+            .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+            .to_rfc3339(),
     })
 }
 
@@ -184,20 +225,25 @@ pub async fn delete_device(pool: &PgPool, device_id: Uuid) -> Result<()> {
 // ==================== 设备控制 ====================
 
 /// 控制设备（更新 state JSON）
-pub async fn control_device(pool: &PgPool, device_id: Uuid, commands: &JsonValue) -> Result<JsonValue> {
+pub async fn control_device(
+    pool: &PgPool,
+    device_id: Uuid,
+    commands: &JsonValue,
+) -> Result<JsonValue> {
     // 读取当前 state，合并 commands，写回
-    let row = sqlx::query(
-        "SELECT state FROM devices WHERE id = $1 AND is_active = TRUE",
-    )
-    .bind(device_id)
-    .fetch_one(pool)
-    .await?;
+    let row = sqlx::query("SELECT state FROM devices WHERE id = $1 AND is_active = TRUE")
+        .bind(device_id)
+        .fetch_one(pool)
+        .await?;
 
-    let mut current_state: JsonValue = row.try_get::<JsonValue, _>("state")
+    let mut current_state: JsonValue = row
+        .try_get::<JsonValue, _>("state")
         .unwrap_or_else(|_| JsonValue::Object(Default::default()));
 
     // 合并 commands 到 current_state
-    if let (JsonValue::Object(ref mut state_map), JsonValue::Object(ref cmd_map)) = (&mut current_state, commands) {
+    if let (JsonValue::Object(ref mut state_map), JsonValue::Object(ref cmd_map)) =
+        (&mut current_state, commands)
+    {
         for (k, v) in cmd_map {
             state_map.insert(k.clone(), v.clone());
         }
@@ -225,14 +271,13 @@ pub async fn control_device(pool: &PgPool, device_id: Uuid, commands: &JsonValue
 
 /// 获取设备当前状态（仅 state 字段）
 pub async fn get_device_state(pool: &PgPool, device_id: Uuid) -> Result<JsonValue> {
-    let row = sqlx::query(
-        "SELECT state, status FROM devices WHERE id = $1 AND is_active = TRUE",
-    )
-    .bind(device_id)
-    .fetch_one(pool)
-    .await?;
+    let row = sqlx::query("SELECT state, status FROM devices WHERE id = $1 AND is_active = TRUE")
+        .bind(device_id)
+        .fetch_one(pool)
+        .await?;
 
-    let state = row.try_get::<JsonValue, _>("state")
+    let state = row
+        .try_get::<JsonValue, _>("state")
         .unwrap_or_else(|_| JsonValue::Object(Default::default()));
     let status: String = row.get("status");
 
@@ -286,13 +331,20 @@ pub async fn find_device_logs(
     .fetch_all(pool)
     .await?;
 
-    Ok(rows.iter().map(|r| DeviceLogInfo {
-        id: r.get::<Uuid, _>("id").to_string(),
-        topic: r.get("topic"),
-        payload: r.try_get::<JsonValue, _>("payload").unwrap_or_else(|_| JsonValue::Object(Default::default())),
-        direction: r.get("direction"),
-        created_at: r.get::<chrono::DateTime<chrono::Utc>, _>("created_at").to_rfc3339(),
-    }).collect())
+    Ok(rows
+        .iter()
+        .map(|r| DeviceLogInfo {
+            id: r.get::<Uuid, _>("id").to_string(),
+            topic: r.get("topic"),
+            payload: r
+                .try_get::<JsonValue, _>("payload")
+                .unwrap_or_else(|_| JsonValue::Object(Default::default())),
+            direction: r.get("direction"),
+            created_at: r
+                .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
+                .to_rfc3339(),
+        })
+        .collect())
 }
 
 // ==================== 固件管理 ====================
@@ -306,7 +358,8 @@ pub async fn get_firmware_info(pool: &PgPool, device_id: Uuid) -> Result<Firmwar
     .fetch_one(pool)
     .await?;
 
-    let current_version: String = row.try_get::<Option<String>, _>("firmware_ver")
+    let current_version: String = row
+        .try_get::<Option<String>, _>("firmware_ver")
         .unwrap_or_default()
         .unwrap_or_default();
 
@@ -328,13 +381,11 @@ pub async fn get_firmware_info(pool: &PgPool, device_id: Uuid) -> Result<Firmwar
 
 /// 升级设备固件
 pub async fn upgrade_firmware(pool: &PgPool, device_id: Uuid, version: &str) -> Result<()> {
-    sqlx::query(
-        "UPDATE devices SET firmware_ver = $1 WHERE id = $2 AND is_active = TRUE",
-    )
-    .bind(version)
-    .bind(device_id)
-    .execute(pool)
-    .await?;
+    sqlx::query("UPDATE devices SET firmware_ver = $1 WHERE id = $2 AND is_active = TRUE")
+        .bind(version)
+        .bind(device_id)
+        .execute(pool)
+        .await?;
 
     // 记录升级日志
     sqlx::query(
@@ -360,9 +411,7 @@ pub async fn create_share_code(
 ) -> Result<ShareInfo> {
     // 生成 8 位随机码
     let share_code = generate_share_code();
-    let expires_at = expires_hours.map(|h| {
-        chrono::Utc::now() + chrono::Duration::hours(h as i64)
-    });
+    let expires_at = expires_hours.map(|h| chrono::Utc::now() + chrono::Duration::hours(h as i64));
 
     sqlx::query(
         "INSERT INTO device_shares (device_id, share_code, shared_by, expires_at)
@@ -389,13 +438,11 @@ pub async fn share_device_to_user(
     shared_by: Uuid,
 ) -> Result<String> {
     // 查找目标用户
-    let user_row = sqlx::query(
-        "SELECT id FROM users WHERE phone = $1 AND is_active = TRUE",
-    )
-    .bind(phone)
-    .fetch_optional(pool)
-    .await?
-    .ok_or_else(|| sqlx::Error::RowNotFound)?;
+    let user_row = sqlx::query("SELECT id FROM users WHERE phone = $1 AND is_active = TRUE")
+        .bind(phone)
+        .fetch_optional(pool)
+        .await?
+        .ok_or_else(|| sqlx::Error::RowNotFound)?;
 
     let target_user_id: Uuid = user_row.get("id");
 
@@ -439,7 +486,8 @@ pub async fn find_device_share(pool: &PgPool, device_id: Uuid) -> Result<Option<
 
     Ok(row.map(|r| ShareInfo {
         share_code: r.get("share_code"),
-        expires_at: r.try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("expires_at")
+        expires_at: r
+            .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("expires_at")
             .unwrap_or_default()
             .map(|t| t.to_rfc3339()),
     }))
@@ -465,13 +513,12 @@ fn generate_share_code() -> String {
 
 /// 检查用户是否是设备的组织成员（用于权限验证）
 pub async fn is_org_member(pool: &PgPool, org_id: Uuid, user_id: Uuid) -> Result<bool> {
-    let row = sqlx::query(
-        "SELECT 1 AS exists_flag FROM org_members WHERE org_id = $1 AND user_id = $2",
-    )
-    .bind(org_id)
-    .bind(user_id)
-    .fetch_optional(pool)
-    .await?;
+    let row =
+        sqlx::query("SELECT 1 AS exists_flag FROM org_members WHERE org_id = $1 AND user_id = $2")
+            .bind(org_id)
+            .bind(user_id)
+            .fetch_optional(pool)
+            .await?;
 
     Ok(row.is_some())
 }
