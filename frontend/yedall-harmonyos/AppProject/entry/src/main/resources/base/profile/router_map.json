@@ -44,6 +44,31 @@
       "name": "UserManual",
       "pageSourceFile": "src/main/ets/views/UserManual.ets",
       "buildFunction": "UserManualBuilder"
+    },
+    {
+      "name": "RideHomePage",
+      "pageSourceFile": "src/main/ets/cycling/views/RideHomePage.ets",
+      "buildFunction": "RideHomePageBuilder"
+    },
+    {
+      "name": "FindBikePage",
+      "pageSourceFile": "src/main/ets/cycling/views/FindBikePage.ets",
+      "buildFunction": "FindBikePageBuilder"
+    },
+    {
+      "name": "ConfirmUnlockPage",
+      "pageSourceFile": "src/main/ets/cycling/views/ConfirmUnlockPage.ets",
+      "buildFunction": "ConfirmUnlockPageBuilder"
+    },
+    {
+      "name": "RideTrackingPage",
+      "pageSourceFile": "src/main/ets/cycling/views/RideTrackingPage.ets",
+      "buildFunction": "RideTrackingPageBuilder"
+    },
+    {
+      "name": "RideReportPage",
+      "pageSourceFile": "src/main/ets/cycling/views/RideReportPage.ets",
+      "buildFunction": "RideReportPageBuilder"
     }
   ]
 }

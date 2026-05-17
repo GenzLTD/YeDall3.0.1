@@ -217,7 +217,10 @@ struct UserManual {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(Color.White)
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+    })
     }
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack

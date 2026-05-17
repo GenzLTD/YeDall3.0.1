@@ -8,11 +8,11 @@ import { DeviceListContent } from './DeviceListContent';
 import { Hero3D } from '../components/Hero3D';
 
 // ═══════════════════════════════════════════════
-// Design Tokens（对齐规范第8节色彩规范）
+// Design Tokens（对齐规范第8节色彩规范 + Glass UI 升级）
 // ═══════════════════════════════════════════════
 
 const BRAND_BLUE = '#2196F3';
-const BG_GRAY = '#F5F6F8';
+const BG_GRAY = '#F0F2F5';
 const WHITE = '#FFFFFF';
 const TEXT_PRIMARY = '#212121';
 const TEXT_SECONDARY = '#666666';
@@ -26,11 +26,21 @@ const HERO_BOTTOM = '#B8E0F0';
 const TOPBAR_BORDER = '#E8E8E8';
 const TAB_BORDER = '#E0E0E0';
 
+// Glass UI Tokens
+const GLASS_BG = 'rgba(255, 255, 255, 0.65)';        // 半透明毛玻璃卡片背景
+const GLASS_BG_LIGHT = 'rgba(255, 255, 255, 0.45)';   // 轻玻璃（更通透）
+const GLASS_BG_HEAVY = 'rgba(255, 255, 255, 0.78)';   // 重玻璃（快接近白色）
+const GLASS_MENU_BG = 'rgba(255, 255, 255, 0.88)';   // 菜单毛玻璃
+const GLASS_TINT_BLUE = 'rgba(33, 150, 243, 0.08)';  // 蓝色调玻璃
+const GLASS_TINT_GREEN = 'rgba(76, 175, 80, 0.08)';   // 绿色调玻璃
+const GLASS_BORDER = 'rgba(255, 255, 255, 0.35)';     // 玻璃边框（高光边）
+
 // Feature grid circle backgrounds
 const FEATURE_BG_DEVICE = '#E3F2FD';   // 浅蓝
 const FEATURE_BG_CTRL4U = '#FCE4EC';   // 浅粉/红
 const FEATURE_BG_MEMBER = '#F5F5F5';   // 浅灰
 const FEATURE_BG_MESSAGE = '#FFF8E1';  // 浅金/黄
+const FEATURE_BG_RIDE = '#E8F5E9';     // 浅绿 — 骑行
 
 interface QuickMenuItem {
   icon: string;
@@ -126,7 +136,10 @@ struct HomePage {
         }
         .width('100%')
         .height('100%')
-        .backgroundColor(BG_GRAY);
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+        });
 
         if (this.showQuickMenu) {
           this.QuickMenuOverlay();
@@ -198,8 +211,9 @@ struct HomePage {
     .width('100%')
     .height(56)
     .padding({ left: 12, right: 12 })
-    .backgroundColor(WHITE)
-    .border({ width: { bottom: 0.5 }, color: TOPBAR_BORDER });
+    .backgroundColor(GLASS_BG)
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+    .border({ width: { bottom: 0.5 }, color: GLASS_BORDER });
   }
 
   // ═══════════════ 快捷菜单浮层 ═══════════════
@@ -265,9 +279,11 @@ struct HomePage {
           .margin({ top: 8, bottom: 12 });
       }
       .width(240)
-      .backgroundColor(WHITE)
-      .borderRadius(12)
-      .shadow({ radius: 16, color: '#30000000', offsetX: 0, offsetY: 4 })
+      .backgroundColor(GLASS_MENU_BG)
+      .backgroundBlurStyle(BlurStyle.Thick, { colorMode: ThemeColorMode.SYSTEM })
+      .backdropBlur(35)
+      .borderRadius(16)
+      .border({ width: 0.5, color: GLASS_BORDER })
       .position({ x: 12, y: 60 })
       .opacity(this.menuOpacity)
       .scale({ x: this.menuScaleY, y: this.menuScaleY });
@@ -295,7 +311,7 @@ struct HomePage {
   @Builder
   HomeDashboard() {
     Scroll() {
-      Column({ space: 20 }) {  // 模块间距 20px（规范第10节）
+      Column({ space: 12 }) {  // 模块间距 12px（紧凑化）
         // 1. Hero 区域（3D 设备全景 · 360° 设备拓扑）
         Hero3D()
 
@@ -321,24 +337,24 @@ struct HomePage {
 
   @Builder
   QuickDeviceGrid() {
-    Column({ space: 14 }) {
+    Column({ space: 10 }) {
       // 标题行
       Row() {
         Text('快捷控制')
-          .fontSize(18)
+          .fontSize(16)
           .fontWeight(FontWeight.Bold)
           .fontColor(TEXT_PRIMARY);
 
         Blank();
 
         Text('全部设备 >')
-          .fontSize(14)
+          .fontSize(13)
           .fontColor(BRAND_BLUE)
           .onClick(() => { this.currentTab = 0; });
       }
       .width('100%');
 
-      // 2×2 网格（卡片高度 ~140px · 圆角 16px）
+      // 2×2 网格（卡片高度 ~100px · 圆角 16px）
       Grid() {
         GridItem() {
           this.DeviceCard('💡', '智能灯带', true, '#F0F8FF');
@@ -354,21 +370,21 @@ struct HomePage {
         }
       }
       .columnsTemplate('1fr 1fr')
-      .rowsGap(12)
-      .columnsGap(12)
+      .rowsGap(10)
+      .columnsGap(10)
       .width('100%')
-      .height(304); // 2×(140 + 12) = 304
+      .height(210); // 2×(100 + 10) = 220 → 210
     }
     .width('100%');
   }
 
   @Builder
   DeviceCard(icon: string, name: string, isOn: boolean, cardBg: string) {
-    Column({ space: 10 }) {
+    Column({ space: 8 }) {
       // 图标区
       Column() {
         Text(icon)
-          .fontSize(36);
+          .fontSize(28);
       }
       .width('100%')
       .layoutWeight(1)
@@ -378,7 +394,7 @@ struct HomePage {
       // 底部行：名称 + 状态
       Row() {
         Text(name)
-          .fontSize(16)
+          .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(TEXT_PRIMARY)
           .maxLines(1)
@@ -386,21 +402,23 @@ struct HomePage {
           .layoutWeight(1);
 
         Text(isOn ? 'ON' : 'OFF')
-          .fontSize(12)
+          .fontSize(11)
           .fontColor(isOn ? WHITE : TEXT_SECONDARY)
           .fontWeight(FontWeight.Medium)
-          .padding({ left: 12, right: 12, top: 4, bottom: 4 })
+          .padding({ left: 10, right: 10, top: 2, bottom: 2 })
           .backgroundColor(isOn ? SUCCESS_GREEN : '#E0E0E0')
-          .borderRadius(12);
+          .borderRadius(10);
       }
       .width('100%')
-      .padding({ left: 4, right: 4 });
+      .padding({ left: 2, right: 2 });
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 12, right: 12, top: 14, bottom: 12 })
-    .backgroundColor(cardBg)
-    .borderRadius(16)
+    .padding({ left: 10, right: 10, top: 10, bottom: 8 })
+    .backgroundColor(isOn ? GLASS_TINT_GREEN : GLASS_TINT_BLUE)
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+    .borderRadius(14)
+    .border({ width: 0.5, color: GLASS_BORDER })
     .onClick(() => {
       promptAction.showToast({ message: `${name} 详情（开发中）` });
     });
@@ -410,19 +428,20 @@ struct HomePage {
   AddDeviceCard() {
     Column({ space: 4 }) {
       Text('+')
-        .fontSize(30)
+        .fontSize(24)
         .fontColor('#C0C0C0');
       Text('添加设备')
-        .fontSize(14)
+        .fontSize(13)
         .fontColor(TEXT_HINT);
     }
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .backgroundColor('#FAFAFA')
-    .borderRadius(16)
-    .border({ width: 1, color: '#E8E8E8', style: BorderStyle.Dashed })
+    .backgroundColor(GLASS_BG_LIGHT)
+    .backgroundBlurStyle(BlurStyle.Thin, { colorMode: ThemeColorMode.SYSTEM })
+    .borderRadius(14)
+    .border({ width: 1, color: GLASS_BORDER, style: BorderStyle.Dashed })
     .onClick(() => { this.currentTab = 0; });
   }
 
@@ -467,65 +486,90 @@ struct HomePage {
     .width('100%')
     .height(72)
     .padding({ left: 16, right: 16 })
-    .backgroundColor(WHITE)
+    .backgroundColor(GLASS_BG)
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 8, color: CARD_SHADOW, offsetY: 2 })
+    .border({ width: 0.5, color: GLASS_BORDER })
     .onClick(() => {
       this.pageStack.pushPathByName('AiChatPage', undefined);
     });
   }
 
-  // ═══════════ 6. 功能快捷入口（4列 · 圆形图标）═══════════
+  // ═══════════ 6. 功能快捷入口（3×2 紧凑网格）═══════════
 
   @Builder
   FeatureGrid() {
-    Column({ space: 0 }) {
-      // 四列均匀分布
-      Row({ space: 0 }) {
-        this.FeatureItem('📱', '设备控制', FEATURE_BG_DEVICE, () => { this.currentTab = 0; });
-        this.FeatureItem('🛡️', 'Ctrl4U', FEATURE_BG_CTRL4U, () => this.onGoToCtrl4U());
-        this.FeatureItem('👤', '成员管理', FEATURE_BG_MEMBER, () => {
-          this.pageStack.pushPathByName('MemberPage', undefined);
-        });
-        this.FeatureItem('🔔', '消息中心', FEATURE_BG_MESSAGE, () => {
-          this.pageStack.pushPathByName('MessageCenterPage', undefined);
-        });
+    Column() {
+      Grid() {
+        GridItem() {
+          this.FeatureItem('📱', '设备控制', FEATURE_BG_DEVICE, () => { this.currentTab = 0; });
+        }
+        GridItem() {
+          this.FeatureItem('🛡️', 'Ctrl4U', FEATURE_BG_CTRL4U, () => this.onGoToCtrl4U());
+        }
+        GridItem() {
+          this.FeatureItem('👤', '成员管理', FEATURE_BG_MEMBER, () => {
+            this.pageStack.pushPathByName('MemberPage', undefined);
+          });
+        }
+        GridItem() {
+          this.FeatureItem('🔔', '消息中心', FEATURE_BG_MESSAGE, () => {
+            this.pageStack.pushPathByName('MessageCenterPage', undefined);
+          });
+        }
+        GridItem() {
+          this.FeatureItem('🚲', '骑行助手', FEATURE_BG_RIDE, () => {
+            this.pageStack.pushPathByName('RideHomePage', undefined);
+          });
+        }
+        GridItem() {
+          this.FeatureItem('📋', '用户手册', '#FFF3E0', () => {
+            this.pageStack.pushPathByName('UserManual', undefined);
+          });
+        }
       }
-      .width('100%');
+      .columnsTemplate('1fr 1fr 1fr')
+      .rowsGap(8)
+      .columnsGap(4)
+      .width('100%')
+      .height(160); // 2×(~72 + 8) = 160
     }
     .width('100%')
-    .padding({ top: 16, bottom: 16 })
-    .backgroundColor(WHITE)
+    .padding({ top: 14, bottom: 14, left: 8, right: 8 })
+    .backgroundColor(GLASS_BG)
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 8, color: CARD_SHADOW, offsetY: 2 });
+    .border({ width: 0.5, color: GLASS_BORDER });
   }
 
   @Builder
   FeatureItem(icon: string, label: string, bgColor: string, action: () => void) {
-    Column({ space: 8 }) {
-      // 圆形图标容器 56px × 56px（规范第6节）
+    Column({ space: 6 }) {
+      // 圆形图标容器 44px × 44px
       Column() {
         Text(icon)
-          .fontSize(24);
+          .fontSize(20);
       }
-      .width(56)
-      .height(56)
-      .borderRadius(28)
+      .width(44)
+      .height(44)
+      .borderRadius(22)
       .backgroundColor(bgColor)
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center);
 
-      // 文字标签 14px（规范第6节）
+      // 文字标签 12px
       Text(label)
-        .fontSize(14)
+        .fontSize(12)
         .fontColor(TEXT_PRIMARY);
     }
-    .layoutWeight(1)
+    .width('100%')
+    .height('100%')
     .alignItems(HorizontalAlign.Center)
+    .justifyContent(FlexAlign.Center)
     .onClick(() => action());
   }
 
-  // ═══════════════ 底部导航栏（64px · #2196F3 选中）══════════════
+  // ═══════════════ 底部导航栏（64px · 渐变玻璃）══════════════
 
   @Builder
   BottomTabBar() {
@@ -536,8 +580,12 @@ struct HomePage {
     }
     .width('100%')
     .height(64)
-    .backgroundColor(WHITE)
-    .border({ width: { top: 0.5 }, color: TAB_BORDER });
+    .linearGradient({
+      direction: GradientDirection.Top,
+      colors: [['rgba(255,255,255,0.7)', 0], ['rgba(255,255,255,0.92)', 1]]
+    })
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+    .border({ width: { top: 0.5 }, color: GLASS_BORDER });
   }
 
   @Builder
@@ -585,7 +633,8 @@ struct HomePage {
         }
         .width('100%')
         .padding({ top: 32, bottom: 28 })
-        .backgroundColor(WHITE);
+        .backgroundColor(GLASS_BG)
+        .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM });
 
         // 功能列表
         Column({ space: 0 }) {
@@ -599,7 +648,9 @@ struct HomePage {
           });
         }
         .width('100%')
-        .backgroundColor(WHITE)
+        .backgroundColor(GLASS_BG)
+        .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+        .borderRadius(16)
         .margin({ top: 12 });
 
         // 退出登录

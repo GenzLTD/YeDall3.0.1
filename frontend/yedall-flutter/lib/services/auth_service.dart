@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/api_client.dart';
 import '../core/api_response.dart';
 import '../core/app_config.dart';
 import '../models/user.dart';
+import 'auth_api.dart';
 
 /// 认证服务 — 对接 iot-auth-service :3001
 class AuthService {
@@ -19,16 +21,9 @@ class AuthService {
   ///
   /// 返回 `{ token, refreshToken, expiresIn, userId }`
   Future<Map<String, dynamic>> quickLogin() async {
-    final uri = Uri.parse('${AppConfig.authBaseUrl}/api/auth/login');
-    final res = await _client.post(
-      uri,
-      headers: {'X-Skip-Auth': 'true'},
-      body: {'type': 'quick'},
-    );
-
-    _checkStatus(res);
-
-    final data = _parseData(res);
+    debugPrint('AuthService: quickLogin via AuthApi (HarmonyOS 同款路径)');
+    final data = await AuthApi.quickLogin();
+    debugPrint('AuthService: quickLogin OK userId=${data['userId']}');
     return data;
   }
 
@@ -54,7 +49,7 @@ class AuthService {
     final res = await _client.post(
       uri,
       headers: {'X-Skip-Auth': 'true'},
-      body: {'phone': phone, 'code': code, 'type': 'sms'},
+      body: {'type': 'phone', 'phone': phone, 'code': code},  // 后端使用 type 字段
     );
 
     _checkStatus(res);

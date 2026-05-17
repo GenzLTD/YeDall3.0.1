@@ -209,7 +209,10 @@ export struct AiChatContent {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F8F9FA')
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+      })
 
       if (this.showSidebar) {
         this.Sidebar()
@@ -247,8 +250,9 @@ export struct AiChatContent {
     .width('100%')
     .height(56)
     .padding({ left: 8, right: 8 })
-    .backgroundColor(Color.White)
-    .shadow({ radius: 2, color: '#0D000000', offsetY: 1 })
+    .backgroundColor('rgba(255, 255, 255, 0.65)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+    .border({ width: { bottom: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -309,8 +313,9 @@ export struct AiChatContent {
     }
     .width('100%')
     .padding({ left: 12, right: 12, top: 8, bottom: 12 })
-    .backgroundColor(Color.White)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: -2 })
+    .backgroundColor('rgba(255, 255, 255, 0.65)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+    .border({ width: { top: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -379,8 +384,9 @@ export struct AiChatContent {
       }
       .width('80%')
       .height('100%')
-      .backgroundColor(Color.White)
-      .shadow({ radius: 8, color: '#30000000', offsetX: 4 })
+      .backgroundColor('rgba(255, 255, 255, 0.88)')
+      .backgroundBlurStyle(BlurStyle.Thick, { colorMode: ThemeColorMode.SYSTEM })
+      .border({ width: { left: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
 
       Column()
         .width('20%')

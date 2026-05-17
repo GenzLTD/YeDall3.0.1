@@ -1,8 +1,11 @@
 // components/DeviceCard.ets
-// 设备列表卡片 — 图标 / 名称 / 型号 / 在线状态
+// 设备列表卡片 — 图标 / 名称 / 型号 / 在线状态（Glass UI）
 
 import { DeviceInfo, DeviceType } from '../models/YeDallModels';
 import { StatusDot } from './StatusDot';
+
+const GLASS_BG = 'rgba(255, 255, 255, 0.58)';
+const GLASS_BORDER = 'rgba(255, 255, 255, 0.35)';
 
 @Component
 export struct DeviceCard {
@@ -50,9 +53,10 @@ export struct DeviceCard {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor(GLASS_BG)
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(12)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
+    .border({ width: 0.5, color: GLASS_BORDER })
     .onClick(() => {
       this.onTap?.();
     })

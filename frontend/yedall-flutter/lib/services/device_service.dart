@@ -36,15 +36,15 @@ class DeviceService {
 
   // ---- 设备控制 ----
 
-  /// 发送控制命令
+  /// 发送控制命令（对齐后端 ControlRequest.action）
   Future<ApiResponse<DeviceCommandResult>> sendCommand(
     String id,
-    String command, {
+    String action, {
     Map<String, dynamic>? params,
   }) async {
     final body = <String, dynamic>{
-      'command': command,
-      if (params != null) 'params': params, // ignore: use_null_aware_elements
+      'action': action, // 对齐后端: action 而非 command
+      if (params != null) 'params': params,
     };
     final res = await _client.post(
       _buildUrl('/api/devices/$id/control'),

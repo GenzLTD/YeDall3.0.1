@@ -1,4 +1,4 @@
-// Ctrl4UIndex.ets - Ctrl4U 安全控制台：启动刷脸认证 + 确认安全地理位置
+// Ctrl4UIndex.ets - Ctrl4U 安全控制台：启动刷脸认证 + 确认安全地理位置（Glass UI）
 import { userAuth, UserAuthIcon } from '@kit.UserAuthenticationKit';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { trustedAppService } from '@kit.DeviceSecurityKit';
@@ -7,6 +7,11 @@ import hilog from '@ohos.hilog';
 import { BusinessError } from '@kit.BasicServicesKit';
 
 const TAG = 'Ctrl4U_Index';
+
+// Glass tokens
+const GLASS_BG = 'rgba(255, 255, 255, 0.65)';
+const GLASS_CARD_BG = 'rgba(255, 255, 255, 0.55)';
+const GLASS_BORDER = 'rgba(255, 255, 255, 0.3)';
 
 @Builder
 export function Ctrl4UIndexBuilder() {
@@ -163,9 +168,11 @@ struct Ctrl4UIndex {
             .fontColor(Color.Gray)
             .textAlign(TextAlign.Start)
             .width('90%')
-            .backgroundColor('#F5F5F5')
+            .backgroundColor(GLASS_CARD_BG)
+            .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+            .border({ width: 0.5, color: GLASS_BORDER })
             .padding(12)
-            .borderRadius(8)
+            .borderRadius(12)
         }
 
         if (this.authDone) {
@@ -189,7 +196,10 @@ struct Ctrl4UIndex {
       .height('100%')
       .justifyContent(FlexAlign.Start)
       .alignItems(HorizontalAlign.Center)
-      .backgroundColor(Color.White)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#F0F4F8', 0], ['#E8EEF4', 0.5], ['#F0F4F8', 1]]
+      })
     }
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack

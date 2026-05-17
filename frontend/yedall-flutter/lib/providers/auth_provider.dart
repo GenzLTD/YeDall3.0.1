@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -9,7 +10,13 @@ import '../services/auth_service.dart';
 
 // ---- 单例 providers ---- //
 
-final secureStorageProvider = Provider<SecureStorage>((ref) => SecureStorage());
+final secureStorageProvider = Provider<SecureStorage>((ref) {
+  // iOS Debug：完全不走 Keychain（鸿蒙用 Preferences，不会卡死整 app）
+  final iosDebug = kDebugMode &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS;
+  return SecureStorage(forceMemoryFallback: iosDebug);
+});
 
 final httpClientProvider = Provider<http.Client>((ref) => http.Client());
 
@@ -63,12 +70,27 @@ class AuthNotifier {
 
   AuthNotifier(this._ref);
 
+  /// 本地模拟登录 — 对齐鸿蒙 `LoginPage.onMockLogin` / `Index` dev 自动登录
+  Future<void> mockLogin() async {
+    final authManager = _ref.read(authManagerProvider);
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    await authManager.handleLogin(
+      accessToken: 'mock_access_token_dev_$ts',
+      refreshToken: 'mock_refresh_token_dev_$ts',
+      userId: 'dev_user_$ts',
+      expiresInSeconds: 86400,
+    );
+    _ref.invalidate(currentUserProvider);
+  }
+
   /// quick 登录
   Future<void> quickLogin() async {
+    debugPrint('AuthNotifier: quickLogin start');
     final authService = _ref.read(authServiceProvider);
     final authManager = _ref.read(authManagerProvider);
 
     final data = await authService.quickLogin();
+    debugPrint('AuthNotifier: got login data, saving session...');
 
     await authManager.handleLogin(
       accessToken: data['token'] as String,
@@ -76,6 +98,7 @@ class AuthNotifier {
       userId: data['userId'] as String? ?? data['id'] as String? ?? '',
       expiresInSeconds: data['expiresIn'] as int? ?? 7200,
     );
+    debugPrint('AuthNotifier: session saved, login complete');
 
     // 刷新 user provider
     _ref.invalidate(currentUserProvider);

@@ -78,8 +78,9 @@ struct MemberPage {
         .width('100%')
         .height(56)
         .padding({ left: 16, right: 16 })
-        .backgroundColor('#FFF')
-        .border({ width: { bottom: 0.5 }, color: '#E8E8E8' })
+        .backgroundColor('rgba(255, 255, 255, 0.65)')
+        .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+        .border({ width: { bottom: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
 
         Scroll() {
           Column({ space: 12 }) {
@@ -91,8 +92,10 @@ struct MemberPage {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor('#FFF')
+            .backgroundColor('rgba(255, 255, 255, 0.58)')
+            .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
             .borderRadius(12)
+            .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
             .margin({ top: 16 })
 
             // 成员列表标题
@@ -115,6 +118,10 @@ struct MemberPage {
                 .width(48).height(48)
                 .borderRadius(24)
                 .backgroundColor('#F5F6F8')
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+      })
                 .justifyContent(FlexAlign.Center)
                 .alignItems(HorizontalAlign.Center)
 
@@ -147,8 +154,10 @@ struct MemberPage {
               }
               .width('100%')
               .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-              .backgroundColor('#FFF')
+              .backgroundColor('rgba(255, 255, 255, 0.58)')
+              .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
               .borderRadius(12)
+              .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
               .onClick(() => {
                 promptAction.showToast({ message: `${member.name} 详情（开发中）` })
               })

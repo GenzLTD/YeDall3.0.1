@@ -38,7 +38,12 @@
         <view class="status-dot {{ device.status === 'online' ? 'online' : 'offline' }}"></view>
         <text class="status-text">{{ device.status === 'online' ? '设备在线' : '设备离线' }}</text>
       </view>
-      <text class="firmware-text">固件 v{{ device.firmwareVersion || '1.0.0' }}</text>
+      <text class="firmware-text">固件 v{{ device.firmware_version || device.firmwareVersion || '1.0.0' }}</text>
+      <!-- ✅ 三端对齐: 连接类型 -->
+      <view wx:if="{{ device.connection_type }}" class="connection-badge">
+        <text class="connection-icon">{{ device.connection_type === 'wifi' ? '📶' : device.connection_type === 'ble' ? '📡' : device.connection_type === 'starflash' ? '✨' : device.connection_type === 'hybrid' ? '🔗' : '🌐' }}</text>
+        <text class="connection-text">{{ device.connection_type }}</text>
+      </view>
     </view>
 
     <!-- 控制面板（对齐 HarmonyOS ControlPanel） -->
@@ -79,10 +84,24 @@
       </view>
     </view>
 
-    <!-- 设备影子（对齐 HarmonyOS ShadowCard） -->
+    <!-- 设备影子（对齐 HarmonyOS ShadowCard + 三端 DeviceShadow 规范） -->
     <view wx:if="{{ device.shadow }}" class="shadow-card">
       <text class="panel-title">设备影子</text>
-      
+
+      <!-- 版本号 -->
+      <view class="shadow-meta">
+        <text class="shadow-version">版本 {{ shadowVersion }}</text>
+        <text class="shadow-updated">更新于 {{ shadowUpdatedAt }}</text>
+      </view>
+
+      <!-- Delta 差异 -->
+      <view wx:if="{{ shadowDelta && shadowDelta !== '{}' }}" class="delta-section">
+        <text class="delta-label">⚡ 差异 (Delta)</text>
+        <view class="shadow-json delta-json">
+          <text class="json-text">{{ shadowDelta }}</text>
+        </view>
+      </view>
+
       <text class="shadow-label">期望状态 (Desired)</text>
       <view class="shadow-json">
         <text class="json-text">{{ shadowDesired }}</text>
@@ -107,7 +126,7 @@
       </view>
       <view class="info-row">
         <text class="info-label">固件版本</text>
-        <text class="info-value">v{{ device.firmwareVersion || '1.0.0' }}</text>
+        <text class="info-value">v{{ device.firmware_version || device.firmwareVersion || '1.0.0' }}</text>
       </view>
       <view class="info-row">
         <text class="info-label">最后在线</text>

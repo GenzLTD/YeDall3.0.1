@@ -72,8 +72,9 @@ struct HelpFeedbackPage {
         .width('100%')
         .height(56)
         .padding({ left: 16, right: 16 })
-        .backgroundColor('#FFF')
-        .border({ width: { bottom: 0.5 }, color: '#E8E8E8' })
+        .backgroundColor('rgba(255, 255, 255, 0.65)')
+        .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+        .border({ width: { bottom: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
 
         Scroll() {
           Column({ space: 0 }) {
@@ -115,8 +116,9 @@ struct HelpFeedbackPage {
                 }
               }
               .width('100%')
-              .backgroundColor('#FFF')
-              .border({ width: { bottom: 0.5 }, color: '#F0F0F0' })
+              .backgroundColor('rgba(255, 255, 255, 0.58)')
+              .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
+              .border({ width: { bottom: 0.5 }, color: 'rgba(255, 255, 255, 0.35)' })
             }, (faq: FaqItem, index: number) => index.toString())
 
             // ═══ 意见反馈 ═══
@@ -140,7 +142,8 @@ struct HelpFeedbackPage {
             }
             .width('100%')
             .padding({ left: 16, right: 16, top: 0, bottom: 0 })
-            .backgroundColor('#FFF')
+            .backgroundColor('rgba(255, 255, 255, 0.58)')
+            .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
 
             Button('提交反馈')
               .width('90%').height(44)
@@ -165,7 +168,8 @@ struct HelpFeedbackPage {
             }
             .width('100%')
             .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-            .backgroundColor('#FFF')
+            .backgroundColor('rgba(255, 255, 255, 0.58)')
+            .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
 
             Row() {
               Text('开源协议').fontSize(15).fontColor('#333').layoutWeight(1)
@@ -173,7 +177,8 @@ struct HelpFeedbackPage {
             }
             .width('100%')
             .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-            .backgroundColor('#FFF')
+            .backgroundColor('rgba(255, 255, 255, 0.58)')
+            .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
             .border({ width: { bottom: 0.5 }, color: '#F0F0F0' })
             .onClick(() => {
               promptAction.showToast({ message: 'github.com/yedall' })
@@ -189,6 +194,10 @@ struct HelpFeedbackPage {
       .width('100%')
       .height('100%')
       .backgroundColor('#F5F6F8')
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+      })
     }
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack

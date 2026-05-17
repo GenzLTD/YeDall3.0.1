@@ -22,7 +22,7 @@ Page({
     }
   },
 
-  // 加载设备详情（对齐 HarmonyOS loadDeviceDetail()）
+  // 加载设备详情（对齐 HarmonyOS loadDeviceDetail() + 三端 DeviceShadow 规范）
   async loadDetail() {
     this.setData({ errorMsg: '', isLoading: true })
     try {
@@ -33,18 +33,22 @@ Page({
           // 处理设备影子数据（对齐 HarmonyOS ShadowCard）
           const shadowDesired = JSON.stringify(device.shadow?.desired || {}, null, 2)
           const shadowReported = JSON.stringify(device.shadow?.reported || {}, null, 2)
+          const shadowDelta = JSON.stringify(device.shadow?.delta || {}, null, 2)
+          const shadowVersion = device.shadow?.version || 0
+          const shadowUpdatedAt = device.shadow?.updated_at || device.shadow?.updatedAt || null
 
           // 格式化最后在线时间（对齐 HarmonyOS formatTime()）
           let lastSeenText = '从未上线'
-          if (device.lastSeen && device.lastSeen > 0) {
-            const date = new Date(device.lastSeen)
+          if (device.last_seen || device.lastSeen) {
+            const ts = device.last_seen || device.lastSeen
+            const date = new Date(ts)
             const pad = (n) => String(n).padStart(2, '0')
             lastSeenText = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
           }
 
           // 获取亮度值（如果是灯光设备）
           let brightness = 80
-          if (device.type === 'light' && device.shadow?.reported?.brightness) {
+          if ((device.type === 'light' || device.device_type === 'light') && device.shadow?.reported?.brightness) {
             brightness = device.shadow.reported.brightness
           }
 
@@ -53,6 +57,9 @@ Page({
             brightness,
             shadowDesired,
             shadowReported,
+            shadowDelta,
+            shadowVersion,
+            shadowUpdatedAt,
             lastSeenText
           })
         }
@@ -66,13 +73,13 @@ Page({
     }
   },
 
-  // 电源开关（对齐 HarmonyOS Toggle）
+  // 电源开关（对齐 HarmonyOS Toggle + 三端 API: action 字段）
   async onPowerSwitch(e) {
     const isOn = e.detail.value
     this.setData({ isSending: true })
     try {
       const res = await api.post(`${config.deviceBaseUrl}/api/devices/${this.data.deviceId}/control`, {
-        command: isOn ? 'turn_on' : 'turn_off'
+        action: isOn ? 'turn_on' : 'turn_off'  // ✅ 三端对齐: action 而非 command
       })
       if (res.statusCode === 200) {
         wx.showToast({ title: '指令发送成功', icon: 'success' })
@@ -88,14 +95,14 @@ Page({
     }
   },
 
-  // 亮度调节（对齐 HarmonyOS Slider）
+  // 亮度调节（对齐 HarmonyOS Slider + 三端 API: action 字段）
   async onBrightnessChange(e) {
     const brightness = e.detail.value
     this.setData({ brightness })
     // 发送指令（对齐 HarmonyOS sendCommand('set_brightness')）
     try {
       await api.post(`${config.deviceBaseUrl}/api/devices/${this.data.deviceId}/control`, {
-        command: 'set_brightness',
+        action: 'set_brightness',  // ✅ 三端对齐: action 而非 command
         params: { brightness }
       })
     } catch (e) {

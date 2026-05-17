@@ -16,6 +16,12 @@ import { UserManualBuilder } from '../views/UserManual'
 import { MemberPageBuilder } from '../views/MemberPage'
 import { MessageCenterPageBuilder } from '../views/MessageCenterPage'
 import { HelpFeedbackPageBuilder } from '../views/HelpFeedbackPage'
+// 骑行模块
+import { RideHomePageBuilder } from '../cycling/views/RideHomePage'
+import { FindBikePageBuilder } from '../cycling/views/FindBikePage'
+import { ConfirmUnlockPageBuilder } from '../cycling/views/ConfirmUnlockPage'
+import { RideTrackingPageBuilder } from '../cycling/views/RideTrackingPage'
+import { RideReportPageBuilder } from '../cycling/views/RideReportPage'
 
 const TAG = 'YeDall_Splash'
 const RESTORE_TIMEOUT_MS = 8000
@@ -104,6 +110,16 @@ struct Index {
       MessageCenterPageBuilder()
     } else if (name === 'HelpFeedbackPage') {
       HelpFeedbackPageBuilder()
+    } else if (name === 'RideHomePage') {
+      RideHomePageBuilder()
+    } else if (name === 'FindBikePage') {
+      FindBikePageBuilder()
+    } else if (name === 'ConfirmUnlockPage') {
+      ConfirmUnlockPageBuilder()
+    } else if (name === 'RideTrackingPage') {
+      RideTrackingPageBuilder()
+    } else if (name === 'RideReportPage') {
+      RideReportPageBuilder()
     } else {
       Column() {
         Text('404: ' + name)
@@ -146,7 +162,10 @@ struct Index {
       .height('100%')
       .justifyContent(FlexAlign.Center)
       .alignItems(HorizontalAlign.Center)
-      .backgroundColor(Color.White)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+      })
     }
     .hideTitleBar(true)
     .navDestination(this.pageMap)

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'app_config.dart';
 import 'api_response.dart';
 import 'auth_manager.dart';
 
@@ -11,6 +13,8 @@ import 'auth_manager.dart';
 /// - 401 时调用 [AuthManager.refreshAccessToken] 后重试原请求 1 次
 /// - 统一错误时抛出 [ApiException]
 class ApiClient {
+  static const Duration requestTimeout = AppConfig.requestTimeout;
+
   final http.Client _httpClient;
   final AuthManager _authManager;
 
@@ -90,16 +94,27 @@ class ApiClient {
     Future<http.Response> Function() request,
     Future<http.Response> Function() retryRequest,
   ) async {
-    final res = await request();
+    final res = await _timed(request);
 
     if (res.statusCode == 401) {
       final newToken = await _authManager.refreshAccessToken();
       if (newToken != null) {
-        return retryRequest();
+        return _timed(retryRequest);
       }
     }
 
     return res;
+  }
+
+  Future<http.Response> _timed(Future<http.Response> Function() request) {
+    return request().timeout(
+      requestTimeout,
+      onTimeout: () => throw const ApiException(
+        0,
+        '请求超时：无法连接后端。请确认 iot-auth-service 已启动，'
+        '且已用 flutter run 完整重编（iOS 需允许本地 HTTP）',
+      ),
+    );
   }
 
   Future<Map<String, String>> _buildHeaders(

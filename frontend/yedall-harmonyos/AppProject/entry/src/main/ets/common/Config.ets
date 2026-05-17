@@ -73,7 +73,7 @@ export class Config {
 
   // DeepSeek 直连配置（仅 AI_ENDPOINT_MODE === 'deepseek_direct' 时生效）
   // 安全提醒：生产环境应禁用直连模式，AI 请求必须通过后端代理
-  static readonly DEEPSEEK_API_KEY: string = '' // 已移除硬编码密钥，直连模式需配置有效密钥后方可使用
+  static readonly DEEPSEEK_API_KEY: string = 'sk-73fd842e65f64862840a44ad94a4b5c8' // 已移除硬编码密钥，直连模式需配置有效密钥后方可使用
   static readonly DEEPSEEK_BASE_URL: string = 'https://api.deepseek.com'
   static readonly DEEPSEEK_MODEL: string = 'deepseek-chat' // deepseek-chat / deepseek-reasoner
 

@@ -43,8 +43,17 @@ class AuthManager extends ChangeNotifier {
 
   /// 启动时调用：从存储恢复 Token，有效则启动刷新定时器
   Future<bool> restoreSession() async {
-    final token = await _storage.accessToken;
-    final expiryMs = await _storage.tokenExpiryMs;
+    String? token;
+    int? expiryMs;
+    try {
+      token = await _storage.accessToken;
+      expiryMs = await _storage.tokenExpiryMs;
+    } catch (e) {
+      // flutter_secure_storage 在部分模拟器/真机环境下 Keychain 权限缺失，
+      // 抛出 PlatformException(-34018)。此时静默降级到未登录状态。
+      debugPrint('restoreSession: secure storage unavailable ($e), treating as logged out');
+      return false;
+    }
 
     if (token == null || expiryMs == null) return false;
 

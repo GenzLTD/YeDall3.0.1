@@ -111,7 +111,10 @@ struct DeviceDetailPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor('#F8F9FA')
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+      })
     }
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack
@@ -150,9 +153,10 @@ struct DeviceDetailPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -172,9 +176,10 @@ struct DeviceDetailPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(12)
-    .shadow({ radius: 2, color: '#08000000', offsetY: 1 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -202,8 +207,10 @@ struct DeviceDetailPage {
       }
       .width('100%')
       .padding(16)
-      .backgroundColor(Color.White)
+      .backgroundColor('rgba(255, 255, 255, 0.58)')
+      .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
       .borderRadius(12)
+      .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
 
       if (this.device?.type === 'light') {
         Column({ space: 8 }) {
@@ -234,8 +241,10 @@ struct DeviceDetailPage {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(Color.White)
+        .backgroundColor('rgba(255, 255, 255, 0.58)')
+        .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
         .borderRadius(12)
+        .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
       }
 
       Button('刷新状态')
@@ -247,9 +256,10 @@ struct DeviceDetailPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -289,9 +299,10 @@ struct DeviceDetailPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder
@@ -309,9 +320,10 @@ struct DeviceDetailPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(16)
-    .shadow({ radius: 4, color: '#0D000000', offsetY: 2 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 
   @Builder

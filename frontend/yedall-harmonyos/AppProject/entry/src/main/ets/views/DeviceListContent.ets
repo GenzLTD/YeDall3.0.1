@@ -187,6 +187,10 @@ export struct DeviceListContent {
     .width('100%')
     .height('100%')
     .backgroundColor('#F8F9FA')
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [['#E8EEF4', 0], ['#F0F4F8', 0.5], ['#E3EAF2', 1]]
+    })
   }
 
   @Builder
@@ -277,8 +281,9 @@ export struct DeviceListContent {
     }
     .width('100%')
     .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-    .backgroundColor(Color.White)
+    .backgroundColor('rgba(255, 255, 255, 0.58)')
+    .backgroundBlurStyle(BlurStyle.Regular, { colorMode: ThemeColorMode.SYSTEM })
     .borderRadius(10)
-    .shadow({ radius: 2, color: '#0D000000', offsetY: 1 })
+    .border({ width: 0.5, color: 'rgba(255, 255, 255, 0.35)' })
   }
 }

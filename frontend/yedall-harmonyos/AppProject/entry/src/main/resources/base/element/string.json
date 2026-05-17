@@ -14,7 +14,15 @@
     },
     {
       "name": "reason_location",
-      "value": "用于获取位置信息"
+      "value": "用于获取实时位置以追踪骑行轨迹"
+    },
+    {
+      "name": "reason_background_location",
+      "value": "用于骑行过程中后台持续记录轨迹"
+    },
+    {
+      "name": "reason_camera",
+      "value": "用于扫描单车二维码以解锁单车"
     },
     {
       "name": "reason_internet",
@@ -27,6 +35,18 @@
     {
       "name": "reason_bluetooth",
       "value": "用于扫描和连接附近的 IoT 智能设备"
+    },
+    {
+      "name": "reason_background",
+      "value": "用于骑行时保持后台运行以持续记录骑行数据"
+    },
+    {
+      "name": "reason_activity_motion",
+      "value": "用于骑行过程中检测跌倒等安全事件"
+    },
+    {
+      "name": "reason_vibrate",
+      "value": "用于安全守护和操作反馈振动"
     }
   ]
 }

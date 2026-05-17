@@ -6,15 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/auth_manager.dart';
 import '../../providers/auth_provider.dart';
+import '../../theme/glass_theme.dart';
 import '../devices/device_list_page.dart';
 
-// ── Design tokens — aligned with HarmonyOS HomePage.ets ─────────────────────
+// ── Design tokens ────────────────────────────────────────────────────────────
 
 abstract final class _Ht {
   static const bg = Color(0xFFF5F6F8);
-  static const white = Color(0xFFFFFFFF);
-  static const topBarBorder = Color(0xFFE8E8E8);
-  static const tabBorderTop = Color(0xFFE0E0E0);
   static const primaryBlue = Color(0xFF4A90D9);
   static const titleDark = Color(0xFF1A1A1A);
   static const bodyGray = Color(0xFF333333);
@@ -31,7 +29,7 @@ abstract final class _Ht {
   static const menuShadow = Color(0x30000000);
 }
 
-/// 主导航壳：固定 TopBar + BottomTabBar + 中部 IndexedStack（与 HarmonyOS HomePage 一致）。
+/// 主导航壳：渐变背景 + 玻璃 TopBar + 玻璃 BottomTabBar + 中部 IndexedStack。
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
@@ -121,83 +119,81 @@ class _HomePageState extends ConsumerState<HomePage> {
     final auth = ref.watch(authManagerProvider);
 
     return Scaffold(
-      backgroundColor: _Ht.bg,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Column(
-              children: [
-                _TopBar(
-                  onMenu: _openQuickMenu,
-                  onLogoTap: _playRunClipOnce,
-                  onBell: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('消息中心开发中')),
-                    );
-                  },
-                ),
-                Expanded(
-                  child: IndexedStack(
-                    index: _currentTab,
-                    children: [
-                      const DeviceListPage(embedInHomeShell: true),
-                      _HomeDashboard(
-                        runClipActive: _runClipActive,
-                        onVideoTap: _playRunClipOnce,
-                        onSeeAllDevices: () => setState(() => _currentTab = 0),
-                        onAddDevice: () => setState(() => _currentTab = 0),
-                        onAiTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('AI 对话页开发中')),
-                          );
-                        },
-                        onDeviceControl: () => setState(() => _currentTab = 0),
-                        onCtrl4U: () => _goCtrl4U(context),
-                        onMembers: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('成员管理开发中')),
-                          );
-                        },
-                        onMessages: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('消息中心开发中')),
-                          );
-                        },
-                      ),
-                      _MyProfileTab(
-                        userName: _userName(auth),
-                        userIdLine: _userIdLine(auth),
-                        appVersionLabel: _appVersionLabel,
-                        onCtrl4U: () => _goCtrl4U(context),
-                        onDevices: () => setState(() => _currentTab = 0),
-                        onSettings: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('设置页开发中')),
-                          );
-                        },
-                        onHelp: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('帮助与反馈开发中')),
-                          );
-                        },
-                        onLogout: _logout,
-                      ),
-                    ],
+      extendBodyBehindAppBar: true,
+      body: GlassGradientBackground(
+        child: SafeArea(
+          top: false,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  _GlassTopBar(
+                    onMenu: _openQuickMenu,
+                    onLogoTap: _playRunClipOnce,
+                    onBell: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('消息中心开发中')),
+                      );
+                    },
                   ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: _BottomTabBar(
+                  Expanded(
+                    child: IndexedStack(
+                      index: _currentTab,
+                      children: [
+                        const DeviceListPage(embedInHomeShell: true),
+                        _HomeDashboard(
+                          runClipActive: _runClipActive,
+                          onVideoTap: _playRunClipOnce,
+                          onSeeAllDevices: () => setState(() => _currentTab = 0),
+                          onAddDevice: () => setState(() => _currentTab = 0),
+                          onAiTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('AI 对话页开发中')),
+                            );
+                          },
+                          onDeviceControl: () => setState(() => _currentTab = 0),
+                          onCtrl4U: () => _goCtrl4U(context),
+                          onMembers: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('成员管理开发中')),
+                            );
+                          },
+                          onMessages: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('消息中心开发中')),
+                            );
+                          },
+                        ),
+                        _MyProfileTab(
+                          userName: _userName(auth),
+                          userIdLine: _userIdLine(auth),
+                          appVersionLabel: _appVersionLabel,
+                          onCtrl4U: () => _goCtrl4U(context),
+                          onDevices: () => setState(() => _currentTab = 0),
+                          onSettings: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('设置页开发中')),
+                            );
+                          },
+                          onHelp: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('帮助与反馈开发中')),
+                            );
+                          },
+                          onLogout: _logout,
+                        ),
+                      ],
+                    ),
+                  ),
+                  _GlassBottomTabBar(
                     current: _currentTab,
                     onChanged: (i) => setState(() => _currentTab = i),
                   ),
-                ),
-              ],
-            ),
-            if (_showQuickMenu) _buildQuickMenuOverlay(context, auth),
-          ],
+                ],
+              ),
+              if (_showQuickMenu) _buildQuickMenuOverlay(context, auth),
+            ],
+          ),
         ),
       ),
     );
@@ -225,11 +221,11 @@ class _HomePageState extends ConsumerState<HomePage> {
               duration: const Duration(milliseconds: 180),
               curve: Curves.fastOutSlowIn,
               alignment: Alignment.topLeft,
-              child: Material(
-                elevation: 8,
-                shadowColor: _Ht.menuShadow,
-                borderRadius: BorderRadius.circular(12),
-                color: _Ht.white,
+              child: GlassCard(
+                blur: 30,
+                opacity: 0.35,
+                borderRadius: 16,
+                padding: EdgeInsets.zero,
                 child: SizedBox(
                   width: 240,
                   child: Column(
@@ -239,14 +235,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                         child: Row(
                           children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: const BoxDecoration(
-                                color: _Ht.avatarBg,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
+                            GlassContainer(
+                              blur: 10,
+                              opacity: 0.2,
+                              borderRadius: 20,
+                              padding: const EdgeInsets.all(8),
                               child: const Text('👤', style: TextStyle(fontSize: 22)),
                             ),
                             const SizedBox(width: 10),
@@ -259,7 +252,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                      color: _Ht.bodyGray,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -267,7 +260,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     _userIdLine(auth),
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: _Ht.hintGray,
+                                      color: Colors.white54,
                                     ),
                                   ),
                                 ],
@@ -276,8 +269,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                           ],
                         ),
                       ),
-                      const Divider(height: 0.5, thickness: 0.5, color: _Ht.divider),
-                      _QuickMenuRow(
+                      const Divider(height: 1, thickness: 0.5, color: Colors.white12),
+                      _GlassMenuRow(
                         icon: '🛡️',
                         label: 'Ctrl4U 安全控制台',
                         danger: false,
@@ -288,7 +281,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           });
                         },
                       ),
-                      _QuickMenuRow(
+                      _GlassMenuRow(
                         icon: '👤',
                         label: '我的',
                         danger: false,
@@ -299,7 +292,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           });
                         },
                       ),
-                      _QuickMenuRow(
+                      _GlassMenuRow(
                         icon: '⚙️',
                         label: '设置',
                         danger: false,
@@ -314,14 +307,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                           });
                         },
                       ),
-                      const Divider(
-                        height: 0.5,
-                        thickness: 0.5,
-                        color: _Ht.divider,
-                        indent: 16,
-                        endIndent: 16,
-                      ),
-                      _QuickMenuRow(
+                      const Divider(height: 1, thickness: 0.5, color: Colors.white12, indent: 16, endIndent: 16),
+                      _GlassMenuRow(
                         icon: '🚪',
                         label: '退出登录',
                         danger: true,
@@ -334,7 +321,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         padding: const EdgeInsets.only(top: 8, bottom: 12),
                         child: Text(
                           _appVersionLabel,
-                          style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+                          style: const TextStyle(fontSize: 10, color: Colors.white38),
                         ),
                       ),
                     ],
@@ -349,12 +336,14 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 }
 
-class _TopBar extends StatelessWidget {
+// ── 玻璃 TopBar ─────────────────────────────────────────────────────────────
+
+class _GlassTopBar extends StatelessWidget {
   final VoidCallback onMenu;
   final VoidCallback onLogoTap;
   final VoidCallback onBell;
 
-  const _TopBar({
+  const _GlassTopBar({
     required this.onMenu,
     required this.onLogoTap,
     required this.onBell,
@@ -362,135 +351,143 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: const BoxDecoration(
-        color: _Ht.white,
-        border: Border(
-          bottom: BorderSide(color: _Ht.topBarBorder, width: 0.5),
-        ),
-      ),
-      child: Row(
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: onMenu,
-              child: const SizedBox(
-                width: 36,
-                height: 36,
-                child: Center(
-                  child: Text('☰', style: TextStyle(fontSize: 20, color: Color(0xFF3D3D3D))),
-                ),
-              ),
-            ),
-          ),
-          const Spacer(),
-          InkWell(
-            onTap: onLogoTap,
-            child: Image.asset(
-              'assets/images/alaph.png',
-              width: 108,
-              height: 30,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Text(
-                'YeDall',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: _Ht.primaryBlue,
-                ),
-              ),
-            ),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: 36,
-            height: 36,
-            child: InkWell(
-              onTap: onBell,
-              customBorder: const CircleBorder(),
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  const Text('🔔', style: TextStyle(fontSize: 18)),
-                  Positioned(
-                    right: -2,
-                    top: -2,
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _Ht.badgeRed,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        '3',
-                        style: TextStyle(fontSize: 10, color: Colors.white),
-                      ),
+    return GlassContainer(
+      blur: 30,
+      opacity: 0.25,
+      borderRadius: 0,
+      borderWidth: 0,
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: 48,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              GlassContainer(
+                blur: 10,
+                opacity: 0.15,
+                borderRadius: 10,
+                padding: const EdgeInsets.all(6),
+                child: InkWell(
+                  onTap: onMenu,
+                  child: const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: Center(
+                      child: Text('☰', style: TextStyle(fontSize: 18, color: Colors.white)),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+              const Spacer(),
+              GestureDetector(
+                onTap: onLogoTap,
+                child: const Text(
+                  'YeDall',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              GlassContainer(
+                blur: 10,
+                opacity: 0.15,
+                borderRadius: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: InkWell(
+                  onTap: onBell,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      const Text('🔔', style: TextStyle(fontSize: 18)),
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          width: 16,
+                          height: 16,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            '3',
+                            style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _BottomTabBar extends StatelessWidget {
+// ── 玻璃 BottomTabBar ────────────────────────────────────────────────────────
+
+class _GlassBottomTabBar extends StatelessWidget {
   final int current;
   final ValueChanged<int> onChanged;
 
-  const _BottomTabBar({required this.current, required this.onChanged});
+  const _GlassBottomTabBar({required this.current, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 56,
-      decoration: const BoxDecoration(
-        color: _Ht.white,
-        border: Border(top: BorderSide(color: _Ht.tabBorderTop, width: 0.5)),
-      ),
-      child: Row(
-        children: [
-          _TabCell(
-            emoji: '📱',
-            label: '设备',
-            selected: current == 0,
-            onTap: () => onChanged(0),
+    return GlassContainer(
+      blur: 30,
+      opacity: 0.25,
+      borderRadius: 0,
+      borderWidth: 0,
+      padding: EdgeInsets.zero,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              _GlassTabCell(
+                emoji: '📱',
+                label: '设备',
+                selected: current == 0,
+                onTap: () => onChanged(0),
+              ),
+              _GlassTabCell(
+                emoji: '🏠',
+                label: '首页',
+                selected: current == 1,
+                onTap: () => onChanged(1),
+              ),
+              _GlassTabCell(
+                emoji: '👤',
+                label: '我的',
+                selected: current == 2,
+                onTap: () => onChanged(2),
+              ),
+            ],
           ),
-          _TabCell(
-            emoji: '🏠',
-            label: '首页',
-            selected: current == 1,
-            onTap: () => onChanged(1),
-          ),
-          _TabCell(
-            emoji: '👤',
-            label: '我的',
-            selected: current == 2,
-            onTap: () => onChanged(2),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _TabCell extends StatelessWidget {
+class _GlassTabCell extends StatelessWidget {
   final String emoji;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
-  const _TabCell({
+  const _GlassTabCell({
     required this.emoji,
     required this.label,
     required this.selected,
@@ -505,8 +502,13 @@ class _TabCell extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Opacity(
-              opacity: selected ? 1 : 0.6,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: selected ? Colors.white.withValues(alpha: 0.2) : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Text(emoji, style: const TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 3),
@@ -514,8 +516,8 @@ class _TabCell extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: selected ? FontWeight.w500 : FontWeight.normal,
-                color: selected ? _Ht.primaryBlue : _Ht.hintGray,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                color: selected ? Colors.white : Colors.white54,
               ),
             ),
           ],
@@ -524,6 +526,8 @@ class _TabCell extends StatelessWidget {
     );
   }
 }
+
+// ── 主页仪表盘 ───────────────────────────────────────────────────────────────
 
 class _HomeDashboard extends StatelessWidget {
   final bool runClipActive;
@@ -550,89 +554,74 @@ class _HomeDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-        child: Column(
-          children: [
-            const _WelcomeCard(),
-            const SizedBox(height: 14),
-            _BrandVideoPanel(runClipActive: runClipActive, onTap: onVideoTap),
-            const SizedBox(height: 14),
-            _QuickDeviceGrid(
-              onSeeAll: onSeeAllDevices,
-              onAddDevice: onAddDevice,
-            ),
-            const SizedBox(height: 14),
-            _AiPreviewCard(onTap: onAiTap),
-            const SizedBox(height: 14),
-            _QuickEntryRow(
-              onDeviceControl: onDeviceControl,
-              onCtrl4U: onCtrl4U,
-              onMembers: onMembers,
-              onMessages: onMessages,
-            ),
-          ],
-        ),
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      child: Column(
+        children: [
+          const _GlassWelcomeCard(),
+          const SizedBox(height: 14),
+          _GlassBrandVideoPanel(runClipActive: runClipActive, onTap: onVideoTap),
+          const SizedBox(height: 14),
+          _GlassQuickDeviceGrid(
+            onSeeAll: onSeeAllDevices,
+            onAddDevice: onAddDevice,
+          ),
+          const SizedBox(height: 14),
+          _GlassAiPreviewCard(onTap: onAiTap),
+          const SizedBox(height: 14),
+          _GlassQuickEntryRow(
+            onDeviceControl: onDeviceControl,
+            onCtrl4U: onCtrl4U,
+            onMembers: onMembers,
+            onMessages: onMessages,
+          ),
+        ],
       ),
     );
   }
 }
 
-class _WelcomeCard extends StatelessWidget {
-  const _WelcomeCard();
+class _GlassWelcomeCard extends StatelessWidget {
+  const _GlassWelcomeCard();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
+    return GlassCard(
+      blur: 20,
+      opacity: 0.2,
+      borderRadius: 18,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        color: _Ht.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: _Ht.cardShadow,
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: _Ht.welcomeIconBg,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            alignment: Alignment.center,
-            child: const Text('🏠', style: TextStyle(fontSize: 27)),
+          GlassContainer(
+            blur: 10,
+            opacity: 0.2,
+            borderRadius: 14,
+            padding: const EdgeInsets.all(10),
+            child: const Text('🏠', style: TextStyle(fontSize: 26)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
+              children: const [
+                Text(
                   'My Home',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: _Ht.titleDark,
+                    color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 6),
                 Row(
                   children: [
-                    _miniStat('📱', '8 设备'),
-                    const SizedBox(width: 16),
-                    _miniStat('🟢', '2 在线'),
-                    const SizedBox(width: 16),
-                    _miniStat('👥', '3 成员'),
+                    _MiniStat(emoji: '📱', text: '8 设备'),
+                    SizedBox(width: 14),
+                    _MiniStat(emoji: '🟢', text: '2 在线'),
+                    SizedBox(width: 14),
+                    _MiniStat(emoji: '👥', text: '3 成员'),
                   ],
                 ),
               ],
@@ -642,86 +631,100 @@ class _WelcomeCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Widget _miniStat(String icon, String text) {
+class _MiniStat extends StatelessWidget {
+  final String emoji;
+  final String text;
+
+  const _MiniStat({required this.emoji, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(icon, style: TextStyle(fontSize: icon == '🟢' ? 8 : 12)),
+        Text(emoji, style: TextStyle(fontSize: emoji == '🟢' ? 8 : 12)),
         const SizedBox(width: 4),
-        Text(
-          text,
-          style: const TextStyle(fontSize: 12, color: _Ht.secondaryGray),
-        ),
+        Text(text, style: const TextStyle(fontSize: 12, color: Colors.white70)),
       ],
     );
   }
 }
 
-class _BrandVideoPanel extends StatelessWidget {
+class _GlassBrandVideoPanel extends StatelessWidget {
   final bool runClipActive;
   final VoidCallback onTap;
 
-  const _BrandVideoPanel({required this.runClipActive, required this.onTap});
+  const _GlassBrandVideoPanel({required this.runClipActive, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Material(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (runClipActive)
+        GlassCard(
+          blur: 15,
+          opacity: 0.15,
+          borderRadius: 16,
+          padding: EdgeInsets.zero,
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Material(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
                     Container(
                       alignment: Alignment.center,
                       color: Colors.black,
-                      child: const Column(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.movie_creation_outlined, color: Colors.white70, size: 40),
-                          SizedBox(height: 8),
-                          Text(
-                            'run.mp4',
-                            style: TextStyle(color: Colors.white54, fontSize: 12),
+                          Icon(
+                            runClipActive ? Icons.movie_creation_outlined : Icons.visibility_outlined,
+                            color: Colors.white54,
+                            size: 44,
                           ),
-                        ],
-                      ),
-                    )
-                  else
-                    Container(
-                      alignment: Alignment.center,
-                      color: Colors.black,
-                      child: const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.visibility_outlined, color: Colors.white54, size: 44),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            'eye.mp4 · loop',
-                            style: TextStyle(color: Color(0x62FFFFFF), fontSize: 11),
+                            runClipActive ? 'run.mp4' : 'eye.mp4 · loop',
+                            style: const TextStyle(color: Color(0x62FFFFFF), fontSize: 12),
                           ),
                         ],
                       ),
                     ),
-                ],
+                    if (runClipActive)
+                      Container(
+                        alignment: Alignment.center,
+                        color: Colors.black54,
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.movie_creation_outlined, color: Colors.white70, size: 40),
+                            SizedBox(height: 8),
+                            Text(
+                              '🎬 设备交互动画中…',
+                              style: TextStyle(color: Colors.white54, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Center(
           child: Text(
             runClipActive ? '🎬 设备交互动画中…' : '💍 环形设备实时状态',
-            style: const TextStyle(fontSize: 11, color: _Ht.hintGray),
+            style: const TextStyle(fontSize: 11, color: Colors.white60),
           ),
         ),
       ],
@@ -729,75 +732,52 @@ class _BrandVideoPanel extends StatelessWidget {
   }
 }
 
-class _QuickDeviceGrid extends StatelessWidget {
+class _GlassQuickDeviceGrid extends StatelessWidget {
   final VoidCallback onSeeAll;
   final VoidCallback onAddDevice;
 
-  const _QuickDeviceGrid({required this.onSeeAll, required this.onAddDevice});
+  const _GlassQuickDeviceGrid({required this.onSeeAll, required this.onAddDevice});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: _Ht.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(color: _Ht.cardShadow, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    return GlassCard(
+      blur: 20,
+      opacity: 0.2,
+      borderRadius: 18,
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               const Text(
                 '快捷控制',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: _Ht.titleDark,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               const Spacer(),
               GestureDetector(
                 onTap: onSeeAll,
                 child: const Text(
                   '全部设备 ›',
-                  style: TextStyle(fontSize: 12, color: _Ht.primaryBlue),
+                  style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _GlassDeviceCell(emoji: '💡', name: '智能灯带', isOn: true)),
+              const SizedBox(width: 10),
+              Expanded(child: _GlassDeviceCell(emoji: '❄️', name: '客厅空调', isOn: false)),
+            ],
+          ),
           const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = 10.0;
-              const gridHeight = 180.0;
-              final innerW = constraints.maxWidth;
-              final cellW = (innerW - gap) / 2;
-              final cellH = (gridHeight - gap) / 2;
-              final aspect = cellW / cellH;
-              return SizedBox(
-                height: gridHeight,
-                child: GridView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: gap,
-                    crossAxisSpacing: gap,
-                    childAspectRatio: aspect,
-                  ),
-                  children: [
-                    _DeviceGridCell(emoji: '💡', name: '智能灯带', isOn: true),
-                    _DeviceGridCell(emoji: '❄️', name: '客厅空调', isOn: false),
-                    _DeviceGridCell(emoji: '🔌', name: '智能插座', isOn: true),
-                    _AddDeviceCell(onTap: onAddDevice),
-                  ],
-                ),
-              );
-            },
+          Row(
+            children: [
+              Expanded(child: _GlassDeviceCell(emoji: '🔌', name: '智能插座', isOn: true)),
+              const SizedBox(width: 10),
+              Expanded(child: _GlassAddDeviceCell(onTap: onAddDevice)),
+            ],
           ),
         ],
       ),
@@ -805,12 +785,12 @@ class _QuickDeviceGrid extends StatelessWidget {
   }
 }
 
-class _DeviceGridCell extends StatelessWidget {
+class _GlassDeviceCell extends StatelessWidget {
   final String emoji;
   final String name;
   final bool isOn;
 
-  const _DeviceGridCell({
+  const _GlassDeviceCell({
     required this.emoji,
     required this.name,
     required this.isOn,
@@ -818,162 +798,153 @@ class _DeviceGridCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              color: isOn ? const Color(0xFFF0F9FF) : const Color(0xFFF5F5F5),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            alignment: Alignment.center,
-            child: Text(emoji, style: const TextStyle(fontSize: 28)),
+    return GlassContainer(
+      blur: 10,
+      opacity: isOn ? 0.2 : 0.1,
+      borderRadius: 12,
+      padding: const EdgeInsets.all(12),
+      borderColor: isOn ? Colors.white.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
+      child: Column(
+        children: [
+          GlassContainer(
+            blur: 8,
+            opacity: isOn ? 0.25 : 0.1,
+            borderRadius: 10,
+            padding: const EdgeInsets.all(10),
+            child: Text(emoji, style: const TextStyle(fontSize: 26)),
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: _Ht.bodyGray),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: isOn ? const Color(0xFFE8F5E9) : const Color(0xFFF0F0F0),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                isOn ? 'ON' : 'OFF',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: isOn ? _Ht.onlineGreen : _Ht.hintGray,
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: Colors.white),
                 ),
               ),
+              GlassContainer(
+                blur: 5,
+                opacity: 0.2,
+                borderRadius: 4,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  isOn ? 'ON' : 'OFF',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    color: isOn ? Colors.greenAccent : Colors.white54,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassAddDeviceCell extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _GlassAddDeviceCell({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassContainer(
+      blur: 10,
+      opacity: 0.1,
+      borderRadius: 12,
+      padding: const EdgeInsets.all(12),
+      borderColor: Colors.white.withValues(alpha: 0.15),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          children: [
+            GlassContainer(
+              blur: 8,
+              opacity: 0.15,
+              borderRadius: 10,
+              padding: const EdgeInsets.all(10),
+              borderColor: Colors.white.withValues(alpha: 0.2),
+              child: const Text(
+                '+',
+                style: TextStyle(fontSize: 28, color: Colors.white54, fontWeight: FontWeight.w300),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              '添加设备',
+              style: TextStyle(fontSize: 12, color: Colors.white54),
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-class _AddDeviceCell extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _AddDeviceCell({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFFAFAFA),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE8E8E8)),
-          ),
-          alignment: Alignment.center,
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('+', style: TextStyle(fontSize: 30, color: Color(0xFFC0C0C0))),
-              SizedBox(height: 4),
-              Text(
-                '添加设备',
-                style: TextStyle(fontSize: 12, color: _Ht.hintGray),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
 }
 
-class _AiPreviewCard extends StatelessWidget {
+class _GlassAiPreviewCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _AiPreviewCard({required this.onTap});
+  const _GlassAiPreviewCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: _Ht.white,
-      borderRadius: BorderRadius.circular(14),
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
-              BoxShadow(color: _Ht.cardShadow, blurRadius: 6, offset: Offset(0, 2)),
-            ],
+    return GlassCard(
+      blur: 20,
+      opacity: 0.2,
+      borderRadius: 18,
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      child: Row(
+        children: [
+          GlassContainer(
+            blur: 10,
+            opacity: 0.2,
+            borderRadius: 12,
+            padding: const EdgeInsets.all(10),
+            child: const Text('🧠', style: TextStyle(fontSize: 24)),
           ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: _Ht.aiIconBg,
-                  borderRadius: BorderRadius.circular(12),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'AI 智能助手',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
-                alignment: Alignment.center,
-                child: const Text('🧠', style: TextStyle(fontSize: 24)),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'AI 智能助手',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: _Ht.titleDark,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      '问我任何问题，帮你管理设备…',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: _Ht.hintGray),
-                    ),
-                  ],
+                SizedBox(height: 4),
+                Text(
+                  '问我任何问题，帮我管理设备…',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.white60),
                 ),
-              ),
-              const Text('→', style: TextStyle(fontSize: 18, color: Color(0xFFBBBBBB))),
-            ],
+              ],
+            ),
           ),
-        ),
+          const Text('→', style: TextStyle(fontSize: 18, color: Colors.white38)),
+        ],
       ),
     );
   }
 }
 
-class _QuickEntryRow extends StatelessWidget {
+class _GlassQuickEntryRow extends StatelessWidget {
   final VoidCallback onDeviceControl;
   final VoidCallback onCtrl4U;
   final VoidCallback onMembers;
   final VoidCallback onMessages;
 
-  const _QuickEntryRow({
+  const _GlassQuickEntryRow({
     required this.onDeviceControl,
     required this.onCtrl4U,
     required this.onMembers,
@@ -984,50 +955,41 @@ class _QuickEntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _QuickEntry(icon: '📱', label: '设备控制', onTap: onDeviceControl)),
+        Expanded(child: _GlassQuickEntry(emoji: '📱', label: '设备控制', onTap: onDeviceControl)),
         const SizedBox(width: 12),
-        Expanded(child: _QuickEntry(icon: '🛡️', label: 'Ctrl4U', onTap: onCtrl4U)),
+        Expanded(child: _GlassQuickEntry(emoji: '🛡️', label: 'Ctrl4U', onTap: onCtrl4U)),
         const SizedBox(width: 12),
-        Expanded(child: _QuickEntry(icon: '👥', label: '成员管理', onTap: onMembers)),
+        Expanded(child: _GlassQuickEntry(emoji: '👥', label: '成员管理', onTap: onMembers)),
         const SizedBox(width: 12),
-        Expanded(child: _QuickEntry(icon: '🔔', label: '消息中心', onTap: onMessages)),
+        Expanded(child: _GlassQuickEntry(emoji: '🔔', label: '消息中心', onTap: onMessages)),
       ],
     );
   }
 }
 
-class _QuickEntry extends StatelessWidget {
-  final String icon;
+class _GlassQuickEntry extends StatelessWidget {
+  final String emoji;
   final String label;
   final VoidCallback onTap;
 
-  const _QuickEntry({required this.icon, required this.label, required this.onTap});
+  const _GlassQuickEntry({required this.emoji, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GlassCard(
+      blur: 15,
+      opacity: 0.2,
+      borderRadius: 14,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Column(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: _Ht.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(color: _Ht.cardShadow, blurRadius: 4, offset: Offset(0, 1)),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Text(icon, style: const TextStyle(fontSize: 22)),
-          ),
+          Text(emoji, style: const TextStyle(fontSize: 22)),
           const SizedBox(height: 6),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, color: _Ht.secondaryGray),
+            style: const TextStyle(fontSize: 11, color: Colors.white70),
           ),
         ],
       ),
@@ -1035,47 +997,7 @@ class _QuickEntry extends StatelessWidget {
   }
 }
 
-class _QuickMenuRow extends StatelessWidget {
-  final String icon;
-  final String label;
-  final bool danger;
-  final VoidCallback onTap;
-
-  const _QuickMenuRow({
-    required this.icon,
-    required this.label,
-    required this.danger,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: SizedBox(
-        height: 46,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Text(icon, style: const TextStyle(fontSize: 16)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: danger ? _Ht.badgeRed : _Ht.bodyGray,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+// ── 我的页面 ────────────────────────────────────────────────────────────────
 
 class _MyProfileTab extends StatelessWidget {
   final String userName;
@@ -1100,78 +1022,106 @@ class _MyProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: _Ht.bg,
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: _Ht.white,
-              padding: const EdgeInsets.only(top: 32, bottom: 28),
-              child: Column(
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: const BoxDecoration(
-                      color: _Ht.avatarBg,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text('👤', style: TextStyle(fontSize: 40)),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    userName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: _Ht.bodyGray,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    userIdLine,
-                    style: const TextStyle(fontSize: 12, color: _Ht.hintGray),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              color: _Ht.white,
-              child: Column(
-                children: [
-                  _ProfileRow(icon: '🛡️', label: 'Ctrl4U 安全控制台', onTap: onCtrl4U),
-                  _ProfileRow(icon: '📱', label: '设备管理', onTap: onDevices),
-                  _ProfileRow(icon: '⚙️', label: '设置', onTap: onSettings),
-                  _ProfileRow(icon: '❓', label: '帮助与反馈', onTap: onHelp),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: MediaQuery.sizeOf(context).width * 0.9,
-              height: 44,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: _Ht.logoutBg,
-                  foregroundColor: _Ht.badgeRed,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+      child: Column(
+        children: [
+          // 头像区
+          GlassContainer(
+            blur: 25,
+            opacity: 0.25,
+            borderRadius: 24,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                GlassContainer(
+                  blur: 15,
+                  opacity: 0.25,
+                  borderRadius: 40,
+                  padding: const EdgeInsets.all(12),
+                  child: const Text('👤', style: TextStyle(fontSize: 36)),
                 ),
-                onPressed: () => onLogout(),
-                child: const Text('退出登录', style: TextStyle(fontSize: 14)),
+                const SizedBox(height: 14),
+                Text(
+                  userName,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  userIdLine,
+                  style: const TextStyle(fontSize: 12, color: Colors.white54),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // 功能列表
+          GlassCard(
+            blur: 20,
+            opacity: 0.2,
+            borderRadius: 16,
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              children: [
+                _GlassProfileRow(icon: '🛡️', label: 'Ctrl4U 安全控制台', onTap: onCtrl4U),
+                const Divider(color: Colors.white12, height: 1),
+                _GlassProfileRow(icon: '📱', label: '设备管理', onTap: onDevices),
+                const Divider(color: Colors.white12, height: 1),
+                _GlassProfileRow(icon: '⚙️', label: '设置', onTap: onSettings),
+                const Divider(color: Colors.white12, height: 1),
+                _GlassProfileRow(icon: '❓', label: '帮助与反馈', onTap: onHelp),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          // 退出登录
+          GlassButton(
+            label: '退出登录',
+            icon: Icons.logout,
+            width: MediaQuery.sizeOf(context).width * 0.85,
+            height: 48,
+            onPressed: () => onLogout(),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            appVersionLabel,
+            style: const TextStyle(fontSize: 11, color: Colors.white30),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassProfileRow extends StatelessWidget {
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _GlassProfileRow({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        child: Row(
+          children: [
+            Text(icon, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 15, color: Colors.white),
               ),
             ),
-            const SizedBox(height: 30),
-            Text(
-              appVersionLabel,
-              style: const TextStyle(fontSize: 11, color: Color(0xFFCCCCCC)),
-            ),
-            const SizedBox(height: 30),
+            const Text('›', style: TextStyle(fontSize: 18, color: Colors.white38)),
           ],
         ),
       ),
@@ -1179,32 +1129,42 @@ class _MyProfileTab extends StatelessWidget {
   }
 }
 
-class _ProfileRow extends StatelessWidget {
+// ── 快捷菜单行 ──────────────────────────────────────────────────────────────
+
+class _GlassMenuRow extends StatelessWidget {
   final String icon;
   final String label;
+  final bool danger;
   final VoidCallback onTap;
 
-  const _ProfileRow({required this.icon, required this.label, required this.onTap});
+  const _GlassMenuRow({
+    required this.icon,
+    required this.label,
+    required this.danger,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: 52,
+        height: 46,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 18)),
-              const SizedBox(width: 14),
+              Text(icon, style: const TextStyle(fontSize: 16)),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(fontSize: 15, color: _Ht.bodyGray),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: danger ? Colors.redAccent.shade100 : Colors.white,
+                  ),
                 ),
               ),
-              const Text('›', style: TextStyle(fontSize: 18, color: Color(0xFFCCCCCC))),
             ],
           ),
         ),

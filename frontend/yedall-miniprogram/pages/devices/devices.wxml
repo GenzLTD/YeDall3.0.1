@@ -60,6 +60,9 @@
           <text class="status-text {{ item.status === 'online' ? 'online' : 'offline' }}">{{ item.status === 'online' ? '在线' : '离线' }}</text>
           <text wx:if="{{ item.type }}" class="meta-sep">·</text>
           <text wx:if="{{ item.type }}" class="device-type">{{ item.type || '' }}</text>
+          <!-- ✅ 三端对齐: 连接类型 -->
+          <text wx:if="{{ item.connection_type }}" class="meta-sep">·</text>
+          <text wx:if="{{ item.connection_type }}" class="connection-type">{{ item.connection_type === 'wifi' ? '📶' : item.connection_type === 'ble' ? '📡' : item.connection_type === 'starflash' ? '✨' : item.connection_type === 'hybrid' ? '🔗' : '' }} {{ item.connection_type }}</text>
         </view>
       </view>
 
