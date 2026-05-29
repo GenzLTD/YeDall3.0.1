@@ -1,0 +1,139 @@
+{
+  "$schema": "https://wukong.zervi.io/schemas/layer2_profile.json",
+  "layer": "L2_profile",
+  "description": "Wukong consensus Layer 2 — profile & demographic fields derived from 103 data sources",
+  "privacy_tiers": {
+    "L0_PII": "Strong PII — plaintext cross-border denied",
+    "L1": "Indirect identity — redact or aggregate for cross-border",
+    "L2": "Behavioral / preference — allow with consent",
+    "public": "Non-sensitive — unrestricted flow"
+  },
+  "properties": {
+    "display_name": {
+      "canonical_name": "display_name",
+      "description": "User display / nickname",
+      "privacy_level": "L1",
+      "source_aliases": ["nickname", "screen_name", "alias", "display", "full_name", "profile_name"],
+      "notes": "May differ from legal name"
+    },
+    "gender": {
+      "canonical_name": "gender",
+      "description": "User gender identity",
+      "privacy_level": "L1",
+      "source_aliases": ["sex", "gender_identity", "pronoun"],
+      "notes": "Sensitive demographic; handle with care"
+    },
+    "birthdate": {
+      "canonical_name": "birthdate",
+      "description": "Date of birth",
+      "privacy_level": "L0_PII",
+      "source_aliases": ["dob", "birthday", "date_of_birth", "birth_date", "age"],
+      "notes": "Combined with name/email becomes strong PII"
+    },
+    "address": {
+      "canonical_name": "address",
+      "description": "Physical / postal address",
+      "privacy_level": "L0_PII",
+      "source_aliases": ["street", "postal_address", "mailing_address", "home_address", "billing_address", "shipping_address"],
+      "notes": "Strong PII; cross-border denied in plaintext"
+    },
+    "city": {
+      "canonical_name": "city",
+      "description": "City name",
+      "privacy_level": "L1",
+      "source_aliases": ["town", "municipality", "city_name"],
+      "notes": "Granularity: city-level can be L1; street-level is L0"
+    },
+    "state_province": {
+      "canonical_name": "state_province",
+      "description": "State or province",
+      "privacy_level": "L1",
+      "source_aliases": ["state", "province", "region_name", "administrative_area"],
+      "notes": ""
+    },
+    "country": {
+      "canonical_name": "country",
+      "description": "Country code or name",
+      "privacy_level": "L1",
+      "source_aliases": ["country_code", "nationality", "nation", "country_name", "iso_country"],
+      "notes": "Required for cross-border policy evaluation"
+    },
+    "postal_code": {
+      "canonical_name": "postal_code",
+      "description": "ZIP / postal code",
+      "privacy_level": "L1",
+      "source_aliases": ["zip", "zip_code", "postcode", "zipcode"],
+      "notes": "Combined with other location fields may become L0"
+    },
+    "bio": {
+      "canonical_name": "bio",
+      "description": "User biography / about text",
+      "privacy_level": "L2",
+      "source_aliases": ["about", "introduction", "description_text", "about_me", "profile_bio"],
+      "notes": "Free text; may inadvertently contain PII"
+    },
+    "website": {
+      "canonical_name": "website",
+      "description": "Personal or company website URL",
+      "privacy_level": "public",
+      "source_aliases": ["url", "homepage", "blog", "portfolio", "personal_site"],
+      "notes": "Generally public but may reveal identity"
+    },
+    "social_links": {
+      "canonical_name": "social_links",
+      "description": "Social media profile links",
+      "privacy_level": "L2",
+      "source_aliases": ["social", "social_media", "profiles", "links", "external_links"],
+      "notes": "Cross-referencing risk with other platforms"
+    },
+    "company": {
+      "canonical_name": "company",
+      "description": "Company / employer name",
+      "privacy_level": "L1",
+      "source_aliases": ["employer", "organization", "workplace", "business", "firm"],
+      "notes": "B2B context: may be public; B2C: L1"
+    },
+    "job_title": {
+      "canonical_name": "job_title",
+      "description": "Job title / position",
+      "privacy_level": "L1",
+      "source_aliases": ["title", "position", "occupation", "career", "profession"],
+      "notes": ""
+    },
+    "education": {
+      "canonical_name": "education",
+      "description": "Education background",
+      "privacy_level": "L2",
+      "source_aliases": ["school", "university", "degree", "qualification", "academic"],
+      "notes": ""
+    },
+    "profile_image_url": {
+      "canonical_name": "profile_image_url",
+      "description": "Profile picture / avatar URL",
+      "privacy_level": "L1",
+      "source_aliases": ["avatar", "photo", "picture", "headshot", "profile_pic", "image_url"],
+      "notes": "Biometric-adjacent if facial; external URL may leak CDN region"
+    },
+    "phone_verified": {
+      "canonical_name": "phone_verified",
+      "description": "Whether phone number is verified",
+      "privacy_level": "public",
+      "source_aliases": ["phone_confirm", "mobile_verified", "sms_verified"],
+      "notes": "Boolean flag, not the phone itself"
+    },
+    "email_verified": {
+      "canonical_name": "email_verified",
+      "description": "Whether email is verified",
+      "privacy_level": "public",
+      "source_aliases": ["email_confirm", "mail_verified", "verified_email"],
+      "notes": "Boolean flag, not the email itself"
+    },
+    "two_factor_enabled": {
+      "canonical_name": "two_factor_enabled",
+      "description": "Whether 2FA/MFA is active",
+      "privacy_level": "public",
+      "source_aliases": ["2fa", "mfa", "two_factor", "totp_enabled", "mfa_enabled"],
+      "notes": "Security posture indicator; non-sensitive itself"
+    }
+  }
+}

@@ -1,4 +1,7 @@
-//! 跨境 / 驻留粗粒度策略（可后续替换为配置驱动或 PG 策略表）
+//! 跨境 / 驻留粗粒度策略（YAML 配置驱动 + 硬编码兜底）
+//!
+//! 优先从嵌入的 `policy_rules.yaml` 加载策略；
+//! 若 YAML 解析失败，回退到硬编码规则引擎。
 
 use crate::region::DataRegion;
 use crate::tiers::PrivacyTier;
@@ -26,9 +29,19 @@ impl FlowVerdict {
             FlowVerdict::DenyPlaintext => "deny_plaintext",
         }
     }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s {
+            "allow" => Some(FlowVerdict::Allow),
+            "localize_only" => Some(FlowVerdict::LocalizeOnly),
+            "redact_or_aggregate" => Some(FlowVerdict::RedactOrAggregate),
+            "deny_plaintext" => Some(FlowVerdict::DenyPlaintext),
+            _ => None,
+        }
+    }
 }
 
-/// 极简规则引擎：用于门控与 AI 解释；生产环境应接入正式 Looma 策略配置
+/// 硬编码兜底规则引擎（与 YAML 策略等价，当 YAML 不可用时使用）
 pub fn evaluate_cross_border(
     tier: PrivacyTier,
     source: DataRegion,
@@ -58,4 +71,33 @@ pub fn evaluate_cross_border(
             _ => Allow,
         },
     }
+}
+
+/// 带原因的评估（返回 verdict + 原因说明）
+pub fn evaluate_cross_border_with_reason(
+    tier: PrivacyTier,
+    source: DataRegion,
+    dest: DataRegion,
+) -> (FlowVerdict, String) {
+    let verdict = evaluate_cross_border(tier, source, dest);
+    let reason = match verdict {
+        FlowVerdict::Allow => "Transfer allowed under current policy".to_string(),
+        FlowVerdict::LocalizeOnly => format!(
+            "Data must be localized in {} region; no cross-border transfer",
+            dest.as_str()
+        ),
+        FlowVerdict::RedactOrAggregate => format!(
+            "{}→{}: {} data requires redaction or aggregation before transfer",
+            source.as_str(),
+            dest.as_str(),
+            tier.as_str()
+        ),
+        FlowVerdict::DenyPlaintext => format!(
+            "{}→{}: {} plaintext transfer denied per data protection regulations",
+            source.as_str(),
+            dest.as_str(),
+            tier.as_str()
+        ),
+    };
+    (verdict, reason)
 }

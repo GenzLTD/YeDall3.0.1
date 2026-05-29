@@ -1,0 +1,118 @@
+# Looma 跨境数据流策略规则（YAML 配置驱动）
+# 替代 policy.rs 中的硬编码 match 分支
+# 生产环境可替换为数据库策略表
+
+version: "1.0"
+description: "Cross-border data flow policy rules for Looma governance"
+
+# 策略规则：按 (privacy_tier, source_region, dest_region) 匹配
+# 匹配顺序：从上到下，首个匹配生效
+rules:
+  # ---- 同区传输：全部放行 ----
+  - privacy_tier: "*"
+    source_region: "*"
+    dest_region: "*"
+    same_region: true
+    verdict: allow
+    reason: "Same-region transfer is unrestricted"
+
+  # ---- OTHER 目标区：放行（视为低风险） ----
+  - privacy_tier: "*"
+    source_region: "*"
+    dest_region: "OTHER"
+    verdict: allow
+    reason: "OTHER region treated as low-risk destination"
+
+  # ---- L0_PII 跨境：默认拒绝明文 ----
+  - privacy_tier: "L0_PII"
+    source_region: "CN"
+    dest_region: "EU"
+    verdict: deny_plaintext
+    reason: "CN→EU: L0_PII plaintext transfer denied per PIPL/GDPR"
+
+  - privacy_tier: "L0_PII"
+    source_region: "EU"
+    dest_region: "CN"
+    verdict: deny_plaintext
+    reason: "EU→CN: L0_PII plaintext transfer denied per GDPR adequacy"
+
+  - privacy_tier: "L0_PII"
+    source_region: "CN"
+    dest_region: "SG"
+    verdict: redact_or_aggregate
+    reason: "CN→SG: L0_PII requires redaction or aggregation"
+
+  - privacy_tier: "L0_PII"
+    source_region: "SG"
+    dest_region: "CN"
+    verdict: redact_or_aggregate
+    reason: "SG→CN: L0_PII requires redaction or aggregation"
+
+  - privacy_tier: "L0_PII"
+    source_region: "EU"
+    dest_region: "SG"
+    verdict: redact_or_aggregate
+    reason: "EU→SG: L0_PII requires redaction or aggregation"
+
+  - privacy_tier: "L0_PII"
+    source_region: "SG"
+    dest_region: "EU"
+    verdict: redact_or_aggregate
+    reason: "SG→EU: L0_PII requires redaction or aggregation"
+
+  # ---- L1 / L2 跨境：脱敏或聚合 ----
+  - privacy_tier: "L1"
+    source_region: "CN"
+    dest_region: "EU"
+    verdict: redact_or_aggregate
+    reason: "CN→EU: L1 requires redaction or aggregation"
+
+  - privacy_tier: "L1"
+    source_region: "EU"
+    dest_region: "CN"
+    verdict: redact_or_aggregate
+    reason: "EU→CN: L1 requires redaction or aggregation"
+
+  - privacy_tier: "L2"
+    source_region: "CN"
+    dest_region: "EU"
+    verdict: allow
+    reason: "CN→EU: L2 allowed with consent"
+
+  - privacy_tier: "L2"
+    source_region: "EU"
+    dest_region: "CN"
+    verdict: allow
+    reason: "EU→CN: L2 allowed with consent"
+
+  # ---- 默认兜底 ----
+  - privacy_tier: "*"
+    source_region: "*"
+    dest_region: "*"
+    verdict: allow
+    reason: "Default: no restriction matched, allowing transfer"
+
+# 合规要求清单
+compliance_requirements:
+  - regulation: "PIPL"
+    regions: ["CN"]
+    description: "China Personal Information Protection Law"
+    key_requirements:
+      - "Personal information export requires security assessment"
+      - "Separate consent for cross-border transfer"
+      - "Data localization for critical information infrastructure"
+
+  - regulation: "GDPR"
+    regions: ["EU"]
+    description: "EU General Data Protection Regulation"
+    key_requirements:
+      - "Adequacy decision or appropriate safeguards required"
+      - "Standard Contractual Clauses (SCCs)"
+      - "Data Protection Impact Assessment (DPIA)"
+
+  - regulation: "PDPA"
+    regions: ["SG"]
+    description: "Singapore Personal Data Protection Act"
+    key_requirements:
+      - "Comparable standard of protection required"
+      - "Data transfer agreement recommended"

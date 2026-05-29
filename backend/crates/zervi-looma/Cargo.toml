@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "Looma data governance — privacy tiers, cross-region flow rules, canonical field registry (Wukong-aligned), MCP hooks, optional Axum middleware"
+description = "Looma data governance — privacy tiers, cross-region flow rules, canonical field registry (Wukong-aligned Layer0/1/2), consensus scoring, compliance scanning, MCP hooks, optional Axum middleware"
 
 [features]
 default = []
@@ -13,6 +13,7 @@ axum = ["dep:axum", "dep:tower"]
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+serde_yaml = "0.9"
 thiserror.workspace = true
 once_cell.workspace = true
 tracing.workspace = true

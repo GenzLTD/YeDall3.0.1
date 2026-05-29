@@ -13,6 +13,12 @@ pub enum LoomaError {
     #[error("invalid embedded schema: {0}")]
     Schema(String),
 
+    #[error("YAML parse error: {0}")]
+    Yaml(String),
+
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+
     #[error(transparent)]
     Json(#[from] serde_json::Error),
 }

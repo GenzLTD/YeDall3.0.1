@@ -1,0 +1,125 @@
+{
+  "$schema": "https://wukong.zervi.io/schemas/layer1_interest.json",
+  "layer": "L1_interest",
+  "description": "Wukong consensus Layer 1 — interest & behavior fields derived from 103 data sources",
+  "privacy_tiers": {
+    "L0_PII": "Strong PII — plaintext cross-border denied",
+    "L1": "Indirect identity — redact or aggregate for cross-border",
+    "L2": "Behavioral / preference — allow with consent",
+    "public": "Non-sensitive — unrestricted flow"
+  },
+  "properties": {
+    "preferences": {
+      "canonical_name": "preferences",
+      "description": "User preference settings (JSON/string blob)",
+      "privacy_level": "L2",
+      "source_aliases": ["prefs", "user_preferences", "settings", "config", "user_settings"],
+      "notes": "Often stored as JSON; consider field-level masking"
+    },
+    "interests": {
+      "canonical_name": "interests",
+      "description": "User interest tags or categories",
+      "privacy_level": "L2",
+      "source_aliases": ["tags", "categories", "user_tags", "interest_tags", "hobbies"],
+      "notes": "May contain sensitive inferences about user"
+    },
+    "language": {
+      "canonical_name": "language",
+      "description": "User preferred language / locale",
+      "privacy_level": "public",
+      "source_aliases": ["lang", "locale", "preferred_language", "language_code"],
+      "notes": "Generally non-sensitive but can reveal nationality"
+    },
+    "timezone": {
+      "canonical_name": "timezone",
+      "description": "User timezone",
+      "privacy_level": "L1",
+      "source_aliases": ["tz", "time_zone", "utc_offset", "timezone_offset"],
+      "notes": "Can approximate user location"
+    },
+    "notification_settings": {
+      "canonical_name": "notification_settings",
+      "description": "Push/email notification preferences",
+      "privacy_level": "L2",
+      "source_aliases": ["notifications", "push_settings", "alert_prefs", "notify_config"],
+      "notes": ""
+    },
+    "last_login_at": {
+      "canonical_name": "last_login_at",
+      "description": "Timestamp of last user login",
+      "privacy_level": "L1",
+      "source_aliases": ["last_login", "last_sign_in", "login_time", "last_access", "last_seen"],
+      "notes": "Behavioral pattern; cross-border aggregate only"
+    },
+    "login_count": {
+      "canonical_name": "login_count",
+      "description": "Total login count",
+      "privacy_level": "L2",
+      "source_aliases": ["sign_in_count", "login_times", "access_count"],
+      "notes": ""
+    },
+    "device_info": {
+      "canonical_name": "device_info",
+      "description": "User device information (OS, browser, model)",
+      "privacy_level": "L1",
+      "source_aliases": ["device", "user_agent", "ua", "platform", "os_info", "browser_info"],
+      "notes": "Fingerprinting risk; consider hashing"
+    },
+    "referral_source": {
+      "canonical_name": "referral_source",
+      "description": "How user was acquired (campaign, organic, etc.)",
+      "privacy_level": "L2",
+      "source_aliases": ["referrer", "utm_source", "source", "channel", "acquisition_channel"],
+      "notes": ""
+    },
+    "subscription_tier": {
+      "canonical_name": "subscription_tier",
+      "description": "User subscription/pricing tier",
+      "privacy_level": "L1",
+      "source_aliases": ["tier", "plan", "pricing_tier", "membership", "subscription_plan", "account_type"],
+      "notes": "Business-sensitive; may imply spending capacity"
+    },
+    "consent_records": {
+      "canonical_name": "consent_records",
+      "description": "GDPR/CCPA consent tracking",
+      "privacy_level": "L1",
+      "source_aliases": ["consent", "gdpr_consent", "privacy_consent", "cookie_consent", "marketing_consent"],
+      "notes": "Required for compliance; keep auditable"
+    },
+    "role": {
+      "canonical_name": "role",
+      "description": "User role within organization",
+      "privacy_level": "L1",
+      "source_aliases": ["user_role", "account_role", "permission_level", "access_role", "authority"],
+      "notes": "RBAC context; may expose org structure"
+    },
+    "department": {
+      "canonical_name": "department",
+      "description": "User department / business unit",
+      "privacy_level": "L1",
+      "source_aliases": ["dept", "business_unit", "team", "org_unit", "division"],
+      "notes": "Internal org structure exposure"
+    },
+    "login_method": {
+      "canonical_name": "login_method",
+      "description": "Authentication method (password, SSO, OAuth, etc.)",
+      "privacy_level": "L1",
+      "source_aliases": ["auth_method", "auth_provider", "login_type", "sso_provider"],
+      "notes": "Security-relevant; treat as internal"
+    },
+    "last_ip": {
+      "canonical_name": "last_ip",
+      "description": "Last known IP address",
+      "privacy_level": "L1",
+      "source_aliases": ["last_login_ip", "recent_ip", "client_ip", "remote_addr"],
+      "notes": "PII-adjacent; cross-border requires redaction"
+    },
+    "session_duration": {
+      "canonical_name": "session_duration",
+      "description": "Average or last session duration",
+      "privacy_level": "L2",
+      "source_aliases": ["session_time", "active_duration", "time_spent"],
+      "notes": ""
+    }
+  }
+}
