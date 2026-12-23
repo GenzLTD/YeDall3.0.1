@@ -24,6 +24,7 @@ use crate::config::AppConfig;
 use crate::handlers::{
     control::control_device,
     device::{get_device, list_devices, AppState},
+    device_link::device_link_router,
     health::health_check,
     provision::provision_decode,
     shadow::{get_shadow, update_desired, update_reported},
@@ -136,6 +137,7 @@ async fn main() -> anyhow::Result<()> {
 
     // 合并无状态的 OpenAPI 路由（必须在 with_state 之后）
     app = app.merge(openapi_routes());
+    app = app.merge(device_link_router());
 
     // ---- 启动服务器 ----
     let addr = format!("0.0.0.0:{}", config.server.port);
