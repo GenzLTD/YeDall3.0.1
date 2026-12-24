@@ -32,7 +32,10 @@ pub mod middleware;
 pub use compliance::{load_policy_rules, ComplianceResult, ComplianceScanReport};
 pub use consensus::{ConsensusReport, ConsensusResult};
 pub use error::{LoomaError, Result};
-pub use governance::{governance_json, governance_json_filtered, governance_prompt_fragment, governance_prompt_fragment_filtered};
+pub use governance::{
+    governance_json, governance_json_filtered, governance_prompt_fragment,
+    governance_prompt_fragment_filtered,
+};
 pub use mcp_hooks::{call_looma_tool, looma_mcp_tool_specs, McpToolSpec};
 pub use policy::{evaluate_cross_border, evaluate_cross_border_with_reason, FlowVerdict};
 pub use region::DataRegion;
@@ -72,7 +75,10 @@ mod tests {
     #[test]
     fn global_registry_has_three_layers() {
         let reg = CanonicalRegistry::global();
-        assert!(reg.total_fields() > 40, "Expected >40 fields across 3 layers");
+        assert!(
+            reg.total_fields() > 40,
+            "Expected >40 fields across 3 layers"
+        );
         let counts = reg.layer_counts();
         assert!(counts.get(&Layer::L0Identity).copied().unwrap_or(0) > 0);
         assert!(counts.get(&Layer::L1Interest).copied().unwrap_or(0) > 0);
@@ -84,7 +90,12 @@ mod tests {
         let reg = CanonicalRegistry::global();
         let report = ConsensusReport::from_registry(reg, 103);
         assert!(report.total_fields > 0);
-        assert!(report.high_consensus_count + report.medium_consensus_count + report.low_consensus_count == report.total_fields);
+        assert!(
+            report.high_consensus_count
+                + report.medium_consensus_count
+                + report.low_consensus_count
+                == report.total_fields
+        );
     }
 
     #[test]

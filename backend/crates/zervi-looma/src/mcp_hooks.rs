@@ -169,7 +169,9 @@ pub fn call_looma_tool(
             if fmt == "json" {
                 Ok(governance::governance_json_filtered(registry, layer_filter))
             } else {
-                Ok(json!({ "text": governance::governance_prompt_fragment_filtered(registry, layer_filter) }))
+                Ok(
+                    json!({ "text": governance::governance_prompt_fragment_filtered(registry, layer_filter) }),
+                )
             }
         }
         // ── 新增工具实现 ──
@@ -201,9 +203,18 @@ pub fn call_looma_tool(
                     .collect()
             };
 
-            let high = filtered.iter().filter(|r| r.consensus_level == "high").count();
-            let medium = filtered.iter().filter(|r| r.consensus_level == "medium").count();
-            let low = filtered.iter().filter(|r| r.consensus_level == "low").count();
+            let high = filtered
+                .iter()
+                .filter(|r| r.consensus_level == "high")
+                .count();
+            let medium = filtered
+                .iter()
+                .filter(|r| r.consensus_level == "medium")
+                .count();
+            let low = filtered
+                .iter()
+                .filter(|r| r.consensus_level == "low")
+                .count();
 
             Ok(serde_json::to_value(&json!({
                 "total_sources": total_sources,
@@ -260,8 +271,10 @@ pub fn call_looma_tool(
                 .ok_or_else(|| "fields array required".to_string())?;
 
             let unregistered = crate::consensus::discover_unregistered_fields(registry, &fields);
-            let registered: Vec<&String> =
-                fields.iter().filter(|f| !unregistered.contains(f)).collect();
+            let registered: Vec<&String> = fields
+                .iter()
+                .filter(|f| !unregistered.contains(f))
+                .collect();
 
             Ok(json!({
                 "total_checked": fields.len(),
