@@ -176,6 +176,8 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml down -v
 
 ## 7. 已复现的问题
 
+> 以下问题的裁决归属：CORS / 8883 / 密钥 / schema 双源 / 路由 404 → `GenzLTD/docs` **ADR 0016** D7–D8；整条 device-link 线的隔离等级与取证 → `GenzLTD/docs` 的 `docs/adrs/isolation-boundary-notes.md` §五（2026-12-24 快照；`GenzLTD/docs` PR #84）。
+
 - Auth 动态路由 `/api/devices/dev1/detail` 返回 404。
 - 无 migration 的数据库中，快速登录返回 500。
 - CORS 仍允许任意来源：

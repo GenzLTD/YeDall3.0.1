@@ -2,6 +2,8 @@
 
 > 状态：项目团队评审稿
 >
+> 治理落点（2026-12-24）：本文的决策项已按 `GenzLTD/docs` ADR 体系落为 **ADR 0015**（三层角色边界、协议真源与跨仓对拍门禁）/ **ADR 0016**（YeDall 生产部署形态）/ **ADR 0017**（设备身份与凭证），状态均为 **Proposed（门禁化）**（docs 仓 PR #84）。本文保留为评审材料与现状证据；**口径争议以 ADR 为准**，不在实现 PR 里重议。
+>
 > 目标：把“穿戴终端 + 高资源实验板 + 鸿蒙伴侣”从协议验证和演示原型推进为可重复交付、可维护、可验收的产品形态
 > 评审范围：AI Passport、M5StickS3、高资源实验板、ImartOS、YeDall 后端、跨仓协议与生产化前置项
 
@@ -457,28 +459,31 @@ ImartOS → YeDall API → BLE → M5StickS3
 
 ## 7. 仓库与构建责任
 
+> 目标 HEAD 是**台账**，不是永久事实：引用须带核实日期，超 30 日未核标 ⚠️（见 `GenzLTD/docs` ADR 0015 D7）。链接一律指向 `GenzLTD` 组织仓（真相源只在 GenzLTD）。
+
 ### 7.1 核心仓
 
-| 仓库 | 当前目标 HEAD | 责任 |
+| 仓库 | 当前目标 HEAD（2026-12-24 核实） | 责任 |
 |---|---|---|
-| [YeDall3.0.1](https://github.com/GenzLTD/YeDall3.0.1) | `76b3440` | 后端 API、数据、部署 |
-| [ImartOS](https://github.com/GenzLTD/ImartOS) | `fa8550d` | 鸿蒙伴侣、协议真源 |
-| [m5stack-cores3-lite](https://github.com/szpeter2026/m5stack-cores3-lite) | `210d76e` | M5StickS3 实验和兼容性 |
+| [YeDall3.0.1](https://github.com/GenzLTD/YeDall3.0.1) | `f684d55` | 后端 API、数据、部署 |
+| [ImartOS](https://github.com/GenzLTD/ImartOS) | `9971097` | 鸿蒙伴侣、协议真源 |
+| [m5stack-cores3-lite](https://github.com/GenzLTD/m5stack-cores3-lite) | `210d76e` | M5StickS3 实验和兼容性 |
 
 ### 7.2 独立验收仓
 
-| 仓库 | 当前目标 HEAD | 责任 |
+| 仓库 | 当前目标 HEAD（2026-12-24 核实） | 责任 |
 |---|---|---|
-| [ai-passport-pilot](https://github.com/szpeter2026/ai-passport-pilot) | `a741196` | 穿戴终端固件 |
+| [ai-passport-pilot](https://github.com/GenzLTD/ai-passport-pilot) | `a741196` | 穿戴终端固件 |
 | [PlanetX-harmony](https://github.com/GenzLTD/PlanetX-harmony) | `064c56e` | 仅用于跨仓契约参考，不进入核心构建 |
 
 ### 7.3 仓库选择原则
 
-- 后端代码构建以 `76b3440` 为当前目标。
-- `c67954a` 仅增加评审文档，若需要评审稿才切到该提交。
+- 后端代码构建以 `f684d55`（2026-12-24 核实；含结果接口 JWT + `short_id` 归属校验）为当前目标。
+- `76b3440`（device-service 最小路由）已被 `c67954a`（生产部署方案评审稿）、`ffc74e7`（prod compose + migration chain）、`f684d55`（结果接口鉴权与绑定）超越；评审部署方案请读 `c67954a` 的 `docs/PRODUCTION_DEPLOY_PLAN.md`。
 - 生产代码评审和后端验收不要混用原始解压目录。
 - PlanetX-harmony 的 Gitee 原仓与 GitHub 当前仓历史不同，不直接 merge。
 - AI Passport 与 M5StickS3 是不同设备，禁止混烧。
+- 角色边界、真源与对拍门禁以 `GenzLTD/docs` ADR 0015 为准；部署形态见 ADR 0016；设备身份见 ADR 0017。
 
 ---
 
@@ -565,6 +570,8 @@ devecocli run --skip-build --device <手机 Serial>
 8. ImartOS 正式流程是否先做登录、绑定，再做扫码/NFC？
 9. 哪些项目仓在本期构建，哪些只做契约检查？
 10. 真实真机验收由谁执行，验收环境和设备矩阵是什么？
+
+> ADR 归属：以上 10 项的归属见 `GenzLTD/docs` ADR 0015 §「PG §9 十问的归属」（1→0015 D1；3、4→0017；7→0016；9→0015 D4；2、5、6、8、10 留在本文 §5 的 Phase 门禁或各仓验收文档）。
 
 ---
 
