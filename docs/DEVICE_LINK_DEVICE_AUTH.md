@@ -1,11 +1,11 @@
 # YeDall 后端：device-link 设备凭证（P-256）落地草案
 
-- **Status**: Draft · **Date**: 2026-12-25 —— 待 ADR 0017 OQ2 裁定 + ADR 0015 D2 版本 Amendment
+- **Status**: Draft · **Date**: 2026-12-25 —— ADR 0017 OQ2/D3 已裁定 P-256（docs#84）；契约增量 v1.2 已发布（ImartOS `3e9b3b6` / ai-passport `9f12e15`）
 - **契约真源**: `ImartOS/docs/device-link-device-auth.md`（增量）；本文件只讲后端落地
 - **迁移**: `backend/services/iot-auth-service/migrations/007_device_link_device_auth.sql`
 
 > 红线：`short_id` 永不作为鉴权依据（ADR 0014 D6 / 0017 D2）。
-> **算法待裁定**：本文件与迁移按 P-256 起草；ADR 0017 OQ2 若裁 Ed25519，迁移字段（`pubkey_algo`）、验签库与向量随之调整。**裁定前不引入 `p256` Cargo 依赖、不写真实验签代码**（当前仅为伪代码供评审）。
+> **算法已定**：ADR 0017 OQ2/D3 于 2026-12-25 裁定 **ECDSA P-256（secp256r1）+ SHA-256（RFC 6979）**，不选 Ed25519 / SM2；本文件与迁移按 P-256 定稿。真实 Rust 验签代码与 `p256` 依赖随后续实现 PR 落地（本 PR 仅迁移 + 落地设计）。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 阻塞 | 处理 |
 |---|---|
-| 1 算法口径 | 见上：全部标注"待 OQ2 裁定"；不提前加依赖。 |
+| 1 算法口径 | 已裁定 P-256（ADR 0017 OQ2/D3，2026-12-25）；本文件/迁移定稿为 `ecdsa-p256-sha256`；真实验签代码随后继实现 PR。 |
 | 2 X-User-Id→UUID 映射 | 迁移新增 `owner_hash VARCHAR(64)` 承载 0012 身份（`sha256(supabase_uid)`）；`user_id` 改为可空（有 users 映射再回填）；绑定写入与查询统一用 `owner_hash`。见 §2。 |
 | 3 存量 NULL 公钥 fail-closed | 迁移把 `device_pubkey IS NULL` 的存量行置 `status='needs_rebind'`；`get_result` 显式要求 `status='active' AND device_pubkey IS NOT NULL`，否则 `409 needs_rebind`。见 §3。 |
 | 4 迁移可执行性 | `ADD CONSTRAINT ... NOT VALID` → 回填 → `VALIDATE CONSTRAINT`；nonce 单次原子核销 + TTL 清理；forward-only 回滚策略 + 生产副本演练清单。见 §4。 |
@@ -64,7 +64,7 @@ SELECT user_id::text, owner_hash, device_pubkey, pubkey_algo, status
 用户态（`owner_hash` 匹配）→ `status='revoked', revoked_at=now()`；旧公钥立即失效。
 
 ### 2.4 `pubkey_algo` 扩展策略
-`pubkey_algo` 为可扩展枚举串；v1.2 后端只识别 `ecdsa-p256-sha256`（裁 Ed25519 后 `ed25519`），未知值 → `400 unsupported_algo`（不静默降级）。
+`pubkey_algo` 为可扩展枚举串；v1.2 后端只识别 `ecdsa-p256-sha256`，未知值 → `400 unsupported_algo`（不静默降级）。
 
 ---
 
@@ -100,7 +100,7 @@ SELECT user_id::text, owner_hash, device_pubkey, pubkey_algo, status
 
 ---
 
-## 5. Rust 验签（伪代码；**裁定后才落真代码 + p256 依赖**）
+## 5. Rust 验签（待实现 PR 落真代码 + `p256` 依赖）
 
 ```rust
 // digest 与设备逐字节一致：SHA-256("dlink-auth-v1\n"+nonce_lower+"\n"+ctx)
@@ -110,7 +110,7 @@ fn verify_device_sig(pubkey_hex: &str, nonce: &str, ctx: &str, sig_der_hex: &str
     // let vk = VerifyingKey::from_encoded_point(&EncodedPoint::from_bytes(hex::decode(pubkey_hex)?)?)?;
     // let sig = Signature::from_der(&hex::decode(sig_der_hex)?)?;
     // vk.verify_prehash(&digest_of(nonce, ctx), &sig).is_ok()
-    unimplemented!("enabled after ADR 0017 OQ2 ruling; add p256 dep then")
+    unimplemented!("implemented in follow-up PR with the p256 crate")
 }
 ```
 
