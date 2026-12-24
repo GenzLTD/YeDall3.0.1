@@ -24,7 +24,7 @@ use crate::config::AppConfig;
 use crate::handlers::{
     control::control_device,
     device::{get_device, list_devices, AppState},
-    device_link::device_link_router,
+    device_link::{bind as device_link_bind, get_result as device_link_result},
     health::health_check,
     provision::provision_decode,
     shadow::{get_shadow, update_desired, update_reported},
@@ -102,7 +102,11 @@ async fn main() -> anyhow::Result<()> {
     );
 
     // ---- 构建应用状态 ----
+    let pg = sqlx::PgPool::connect(&config.database.url).await?;
+    tracing::info!("PostgreSQL connected");
+
     let state = AppState {
+        pg,
         shadow_service: Arc::clone(&shadow_arc),
         blufi_service: Arc::new(blufi_service),
         connection_manager: Arc::new(connection_manager),
@@ -124,6 +128,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/devices/:id/shadow", get(get_shadow))
         .route("/api/devices/:id/shadow/desired", put(update_desired))
         .route("/api/devices/:id/shadow/reported", put(update_reported))
+        .route("/v1/device-link/result", get(device_link_result))
+        .route("/v1/device-link/bind", post(device_link_bind))
         // 全局中间件
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
@@ -137,7 +143,6 @@ async fn main() -> anyhow::Result<()> {
 
     // 合并无状态的 OpenAPI 路由（必须在 with_state 之后）
     app = app.merge(openapi_routes());
-    app = app.merge(device_link_router());
 
     // ---- 启动服务器 ----
     let addr = format!("0.0.0.0:{}", config.server.port);

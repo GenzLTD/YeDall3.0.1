@@ -1,0 +1,14 @@
+# Local dry-run Caddyfile: plain HTTP on 8101-8103, no ACME, no DNS.
+# Use with: --env-file .env.prod.local (CADDYFILE=./Caddyfile.local)
+
+http://:8101 {
+	reverse_proxy iot-auth-service:3001
+}
+
+http://:8102 {
+	reverse_proxy iot-device-service:3002
+}
+
+http://:8103 {
+	reverse_proxy ai-brain-service:3003
+}

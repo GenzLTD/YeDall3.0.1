@@ -1,0 +1,209 @@
+# YeDall 3.0 production single-host stack.
+#
+# Usage:
+#   docker compose -p yedallprod --env-file .env.prod -f docker-compose.prod.yml up -d
+#
+# Only Caddy (80/443/8101-8103) and the MQTT edge proxy are published.
+# Database, Redis, Mongo, EMQX and the three services stay on yedall-net.
+
+services:
+  emqx:
+    image: emqx/emqx:5.8.4
+    environment:
+      EMQX_NAME: emqx
+      EMQX_HOST: 127.0.0.1
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?required}
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: &log
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: yedall
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: yedall_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yedall -d yedall_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: yedall
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?required}
+      MONGO_INITDB_DATABASE: yedall_logs
+    volumes:
+      - mongo_data:/data/db
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u yedall -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"db.adminCommand('ping')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?required}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    volumes:
+      - redis_data:/data
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  iot-auth-service:
+    image: ${AUTH_IMAGE:?required}
+    expose: ["3001"]
+    env_file: ${APP_ENV_FILE:-.env.prod}
+    environment:
+      SERVER_PORT: 3001
+      DATABASE_URL: postgres://yedall:${POSTGRES_PASSWORD}@postgres:5432/yedall_platform
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?required}
+      SMS_MOCK: ${SMS_MOCK:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 1.0
+
+  iot-device-service:
+    image: ${DEVICE_IMAGE:?required}
+    expose: ["3002"]
+    env_file: ${APP_ENV_FILE:-.env.prod}
+    environment:
+      SERVER_PORT: 3002
+      DATABASE_URL: postgres://yedall:${POSTGRES_PASSWORD}@postgres:5432/yedall_platform
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      EMQX_URL: tcp://emqx:1883
+      MQTT_CLIENT_ID: yedall-device-service
+      JWT_SECRET: ${JWT_SECRET:?required}
+      DEVICE_LINK_REQUIRE_AUTH: ${DEVICE_LINK_REQUIRE_AUTH:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      emqx: { condition: service_healthy }
+      iot-auth-service: { condition: service_healthy }
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 1.0
+
+  ai-brain-service:
+    image: ${AI_IMAGE:?required}
+    expose: ["3003"]
+    env_file: ${APP_ENV_FILE:-.env.prod}
+    environment:
+      SERVER_PORT: 3003
+      DATABASE_URL: postgres://yedall:${POSTGRES_PASSWORD}@postgres:5432/yedall_platform
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?required}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-sk-placeholder}
+      IOT_DEVICE_HOST: iot-device-service
+      IOT_DEVICE_PORT: 3002
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    depends_on:
+      redis: { condition: service_healthy }
+      iot-device-service: { condition: service_healthy }
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 1.0
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "${CADDY_HTTP_PORT:-80}:80"
+      - "${CADDY_HTTPS_PORT:-443}:443"
+      - "8101:8101"
+      - "8102:8102"
+      - "8103:8103"
+    volumes:
+      - ${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      iot-auth-service: { condition: service_healthy }
+      iot-device-service: { condition: service_healthy }
+      ai-brain-service: { condition: service_healthy }
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+
+  mqtt-edge-proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "${MQTT_PORT:-8883}:8883"
+    volumes:
+      - ./nginx-stream.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      emqx: { condition: service_healthy }
+    networks: [yedall-net]
+    restart: unless-stopped
+    logging: *log
+
+networks:
+  yedall-net:
+    driver: bridge
+
+volumes:
+  emqx_data:
+  emqx_log:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

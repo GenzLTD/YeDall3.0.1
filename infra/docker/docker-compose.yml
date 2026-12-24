@@ -165,6 +165,8 @@ services:
       REDIS_URL: redis://redis:6379
       EMQX_URL: tcp://emqx:1883
       MQTT_CLIENT_ID: yedall-device-service
+      JWT_SECRET: yedall-dev-jwt-secret-change-in-prod
+      DEVICE_LINK_REQUIRE_AUTH: "false"
       RUST_LOG: info
     depends_on:
       postgres:

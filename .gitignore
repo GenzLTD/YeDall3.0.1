@@ -84,3 +84,7 @@ frontend/yedall-harmonyos/**/build/
 *.swo
 *~
 .__*
+
+# Production env files (keep only the example)
+/infra/docker/.env.prod
+
