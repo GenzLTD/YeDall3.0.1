@@ -56,10 +56,10 @@ impl ConsensusReport {
 
                 // 隐私分级惩罚：L0_PII 天然更共识（大家都存），略微抬高
                 let tier_penalty = match f.privacy_tier {
-                    PrivacyTier::L0Pii => 1.1,   // PII 字段共识度天然高
+                    PrivacyTier::L0Pii => 1.1, // PII 字段共识度天然高
                     PrivacyTier::L1 => 1.0,
-                    PrivacyTier::L2 => 0.95,     // 行为字段变化大
-                    PrivacyTier::Public => 0.9,  // 公开字段命名差异大
+                    PrivacyTier::L2 => 0.95,    // 行为字段变化大
+                    PrivacyTier::Public => 0.9, // 公开字段命名差异大
                 };
 
                 let consensus_score = (jaccard * tier_penalty).min(1.0);
@@ -83,9 +83,18 @@ impl ConsensusReport {
         // 按共识度降序
         results.sort_by(|a, b| b.consensus_score.partial_cmp(&a.consensus_score).unwrap());
 
-        let high = results.iter().filter(|r| r.consensus_level == "high").count();
-        let medium = results.iter().filter(|r| r.consensus_level == "medium").count();
-        let low = results.iter().filter(|r| r.consensus_level == "low").count();
+        let high = results
+            .iter()
+            .filter(|r| r.consensus_level == "high")
+            .count();
+        let medium = results
+            .iter()
+            .filter(|r| r.consensus_level == "medium")
+            .count();
+        let low = results
+            .iter()
+            .filter(|r| r.consensus_level == "low")
+            .count();
 
         ConsensusReport {
             total_fields: results.len(),
@@ -121,7 +130,10 @@ pub fn registry_similarity(a: &CanonicalRegistry, b: &CanonicalRegistry) -> f64 
         .map(|f| (f.canonical_name.clone(), ()))
         .collect();
 
-    let intersection = fields_a.keys().filter(|k| fields_b.contains_key(*k)).count();
+    let intersection = fields_a
+        .keys()
+        .filter(|k| fields_b.contains_key(*k))
+        .count();
     let union = fields_a.len() + fields_b.len() - intersection;
 
     if union == 0 {

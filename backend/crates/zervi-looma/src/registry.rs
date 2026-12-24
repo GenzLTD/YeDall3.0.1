@@ -229,9 +229,7 @@ impl CanonicalRegistry {
 
     /// 按 Layer 过滤字段
     pub fn fields_by_layer(&self, layer: Layer) -> impl Iterator<Item = &CanonicalFieldMeta> {
-        self.by_canonical
-            .values()
-            .filter(move |f| f.layer == layer)
+        self.by_canonical.values().filter(move |f| f.layer == layer)
     }
 
     /// 获取各 Layer 的字段数量统计

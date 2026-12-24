@@ -10,7 +10,10 @@ pub fn governance_prompt_fragment(registry: &CanonicalRegistry) -> String {
 }
 
 /// 按 Layer 过滤的文本形态治理摘要
-pub fn governance_prompt_fragment_filtered(registry: &CanonicalRegistry, layer_filter: &str) -> String {
+pub fn governance_prompt_fragment_filtered(
+    registry: &CanonicalRegistry,
+    layer_filter: &str,
+) -> String {
     let mut tiers = String::new();
     for (k, v) in registry.privacy_tier_help() {
         tiers.push_str(&format!("- {}: {}\n", k, v));
@@ -46,7 +49,14 @@ pub fn governance_prompt_fragment_filtered(registry: &CanonicalRegistry, layer_f
 fn format_layer_fields(registry: &CanonicalRegistry, layer: Layer) -> String {
     registry
         .fields_by_layer(layer)
-        .map(|f| format!("  [{:<6}] {:20} — {}", f.privacy_tier.as_str(), f.canonical_name, f.description))
+        .map(|f| {
+            format!(
+                "  [{:<6}] {:20} — {}",
+                f.privacy_tier.as_str(),
+                f.canonical_name,
+                f.description
+            )
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -68,7 +78,10 @@ pub fn governance_json(registry: &CanonicalRegistry) -> serde_json::Value {
 }
 
 /// 按 Layer 过滤的 JSON 形态
-pub fn governance_json_filtered(registry: &CanonicalRegistry, layer_filter: &str) -> serde_json::Value {
+pub fn governance_json_filtered(
+    registry: &CanonicalRegistry,
+    layer_filter: &str,
+) -> serde_json::Value {
     let iter: Box<dyn Iterator<Item = &crate::registry::CanonicalFieldMeta>> = match layer_filter {
         "L0_identity" => Box::new(registry.fields_by_layer(Layer::L0Identity)),
         "L1_interest" => Box::new(registry.fields_by_layer(Layer::L1Interest)),

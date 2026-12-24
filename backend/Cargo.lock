@@ -1792,6 +1792,7 @@ dependencies = [
  "dotenvy",
  "futures",
  "hex",
+ "jsonwebtoken",
  "redis",
  "rumqttc",
  "serde",

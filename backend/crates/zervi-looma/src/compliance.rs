@@ -196,12 +196,8 @@ mod tests {
         assert_eq!(rules.version, "1.0");
 
         // CN→EU L0_PII should be deny_plaintext
-        let (v, reason) = evaluate_with_policy(
-            &rules,
-            PrivacyTier::L0Pii,
-            DataRegion::Cn,
-            DataRegion::Eu,
-        );
+        let (v, reason) =
+            evaluate_with_policy(&rules, PrivacyTier::L0Pii, DataRegion::Cn, DataRegion::Eu);
         assert_eq!(v, FlowVerdict::DenyPlaintext);
         assert!(reason.contains("PIPL") || reason.contains("GDPR"));
     }
@@ -209,12 +205,8 @@ mod tests {
     #[test]
     fn same_region_allows_all() {
         let rules = load_policy_rules().unwrap();
-        let (v, _) = evaluate_with_policy(
-            &rules,
-            PrivacyTier::L0Pii,
-            DataRegion::Cn,
-            DataRegion::Cn,
-        );
+        let (v, _) =
+            evaluate_with_policy(&rules, PrivacyTier::L0Pii, DataRegion::Cn, DataRegion::Cn);
         assert_eq!(v, FlowVerdict::Allow);
     }
 
