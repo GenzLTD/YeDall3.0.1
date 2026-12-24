@@ -115,6 +115,8 @@ services:
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       EMQX_URL: tcp://emqx:1883
       MQTT_CLIENT_ID: yedall-device-service
+      JWT_SECRET: ${JWT_SECRET:?required}
+      DEVICE_LINK_REQUIRE_AUTH: ${DEVICE_LINK_REQUIRE_AUTH:-false}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
     depends_on:
       postgres: { condition: service_healthy }

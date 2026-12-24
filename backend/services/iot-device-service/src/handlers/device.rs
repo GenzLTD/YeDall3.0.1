@@ -11,6 +11,7 @@ use std::sync::Arc;
 /// 应用状态
 #[derive(Clone)]
 pub struct AppState {
+    pub pg: sqlx::PgPool,
     pub shadow_service: Arc<crate::services::ShadowService>,
     pub blufi_service: Arc<crate::services::BluFiService>,
     pub connection_manager: Arc<crate::services::ConnectionManager>,
