@@ -1,0 +1,23 @@
+# Production Caddyfile. Replace api.yedall.com if D2 changes.
+# Caddy obtains one certificate per site; all four sites share the same name.
+
+api.yedall.com:8101 {
+	encode gzip
+	reverse_proxy iot-auth-service:3001
+}
+
+api.yedall.com:8102 {
+	encode gzip
+	reverse_proxy iot-device-service:3002
+}
+
+api.yedall.com:8103 {
+	encode gzip
+	reverse_proxy ai-brain-service:3003
+}
+
+api.yedall.com {
+	tls
+	respond /health 200
+	respond "YeDall 3.0" 200
+}

@@ -35,6 +35,9 @@ async fn main() -> anyhow::Result<()> {
     let pg = init_pg(&cfg.database_url).await?;
     tracing::info!("PostgreSQL connected");
 
+    sqlx::migrate!("./migrations").run(&pg).await?;
+    tracing::info!("PostgreSQL migrations applied");
+
     let redis = init_redis(&cfg.redis_url).await?;
     tracing::info!("Redis connected");
 

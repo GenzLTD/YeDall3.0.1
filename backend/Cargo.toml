@@ -46,7 +46,7 @@ serde_yaml = "0.9"
 
 # ============ 数据库 ============
 sea-orm = { version = "1.1", features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
-sqlx = { version = "0.8", features = ["postgres", "mysql", "runtime-tokio-rustls", "uuid", "chrono", "json"] }
+sqlx = { version = "0.8", features = ["postgres", "mysql", "runtime-tokio-rustls", "uuid", "chrono", "json", "migrate"] }
 sqlxmq = { version = "0.11", features = ["runtime-tokio-rustls"] }
 
 # ============ 认证 ============
